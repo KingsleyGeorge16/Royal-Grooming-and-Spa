@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Deactivate Service — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+<section class="neo-workspace neo-workspace--narrow">
+
+    <a href="{% url 'service_detail' service.id %}" class="neo-back">
+        <i class="fas fa-arrow-left"></i> Back to service
+    </a>
+
+    <div class="neo-confirm neo-confirm--warn">
+        <div class="neo-confirm__icon"><i class="fas fa-exclamation"></i></div>
+
+        <div class="neo-confirm__body">
+            <div class="neo-section-label">Service action</div>
+            <h1>Deactivate <em>{{ service.name }}?</em></h1>
+
+            <p class="neo-muted">
+                This service will no longer be available for new customer bookings.
+            </p>
+
+            <div class="neo-confirm__panel">
+                <div class="neo-section-label">What will happen</div>
+                <ul class="neo-confirm__list">
+                    <li>The service will be hidden from the public booking page</li>
+                    <li>Existing appointment history will be preserved</li>
+                    <li>You can reactivate this service at any time</li>
+                </ul>
+            </div>
+
+            <form method="POST" class="neo-confirm__actions">
+                {% csrf_token %}
+                <a href="{% url 'service_detail' service.id %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                    <span>Cancel</span>
+                </a>
+                <button type="submit" class="neo-btn neo-btn--warn">
+                    <i class="fas fa-ban"></i>
+                    <span>Deactivate service</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+</section>
+{% endblock %}

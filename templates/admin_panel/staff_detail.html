@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+{% block title %}{{ staff.user.get_full_name }} — Staff{% endblock %}
+
+{% block content %}
+<section class="neo-workspace">
+
+    <header class="neo-workspace__head">
+        <div>
+            <div class="neo-section-label">Staff member</div>
+            <h1>{{ staff.user.first_name }} <em>{{ staff.user.last_name }}</em></h1>
+            <p class="neo-muted">
+                {{ staff.job_title|default:"Staff member" }} · {{ staff.user.get_role_display }}
+            </p>
+        </div>
+        <div class="neo-workspace__actions">
+            <a href="{% url 'staff_list' %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                <i class="fas fa-arrow-left"></i>
+                <span>Back</span>
+            </a>
+            <a href="{% url 'staff_edit' staff.id %}" class="neo-btn neo-btn--sm">
+                <i class="fas fa-pen"></i>
+                <span>Edit</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Hero card -->
+    <div class="neo-panel neo-panel--hero">
+        <div class="neo-staff-hero">
+            <div class="neo-staff-hero__media">
+                {% if staff.profile_photo %}
+                    <img src="{{ staff.profile_photo.url }}" alt="{{ staff.user.get_full_name }}" class="neo-staff-hero__photo">
+                {% else %}
+                    <span class="neo-avatar neo-avatar--xl">
+                        {{ staff.user.first_name|first|upper }}
+                    </span>
+                {% endif %}
+            </div>
+            <div class="neo-staff-hero__meta">
+                <span class="neo-pill">{{ staff.user.get_role_display }}</span>
+                <h2 class="neo-h3">{{ staff.user.get_full_name }}</h2>
+                <p class="neo-muted">{{ staff.job_title|default:"Staff member" }}</p>
+
+                <div class="neo-staff-hero__status">
+                    {% if staff.is_available %}
+                        <span class="neo-badge neo-badge--on">
+                            <span class="neo-dot neo-dot--on"></span> Available
+                        </span>
+                    {% else %}
+                        <span class="neo-badge neo-badge--off">
+                            <span class="neo-dot neo-dot--off"></span> Unavailable
+                        </span>
+                    {% endif %}
+                    {% if staff.user.is_active %}
+                        <span class="neo-badge neo-badge--on">Active</span>
+                    {% else %}
+                        <span class="neo-badge neo-badge--off">Inactive</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Two-column info -->
+    <div class="neo-grid-2">
+        <div class="neo-panel">
+            <header class="neo-panel__head">
+                <div class="neo-section-label">Personal information</div>
+            </header>
+            <dl class="neo-dl neo-dl--stack">
+                <div><dt>First name</dt><dd>{{ staff.user.first_name }}</dd></div>
+                <div><dt>Last name</dt><dd>{{ staff.user.last_name }}</dd></div>
+                <div><dt>Username</dt><dd>{{ staff.user.username }}</dd></div>
+                <div><dt>Email</dt><dd>{{ staff.user.email }}</dd></div>
+                <div><dt>Phone</dt><dd>{{ staff.user.phone_number|default:"Not provided" }}</dd></div>
+                <div><dt>Role</dt><dd>{{ staff.user.get_role_display }}</dd></div>
+            </dl>
+        </div>
+
+        <div class="neo-panel">
+            <header class="neo-panel__head">
+                <div class="neo-section-label">Professional information</div>
+            </header>
+            <dl class="neo-dl neo-dl--stack">
+                <div><dt>Job title</dt><dd>{{ staff.job_title|default:"Not provided" }}</dd></div>
+                <div><dt>Experience</dt><dd>{{ staff.years_of_experience }} years</dd></div>
+                <div><dt>Specialization</dt><dd>{{ staff.specialization|default:"Not provided" }}</dd></div>
+                <div>
+                    <dt>Availability</dt>
+                    <dd>
+                        {% if staff.is_available %}
+                            <span class="neo-dot neo-dot--on"></span> Available
+                        {% else %}
+                            <span class="neo-dot neo-dot--off"></span> Unavailable
+                        {% endif %}
+                    </dd>
+                </div>
+            </dl>
+
+            {% if staff.bio %}
+                <div class="neo-staff-bio">
+                    <div class="neo-section-label">Biography</div>
+                    <p>{{ staff.bio }}</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Schedule -->
+    <div class="neo-panel">
+        <header class="neo-panel__head">
+            <div>
+                <div class="neo-section-label">Weekly schedule</div>
+                <h2 class="neo-h3">Working hours</h2>
+            </div>
+            <a href="{% url 'staff_schedule' staff.id %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                <i class="fas fa-clock"></i>
+                <span>Manage schedule</span>
+            </a>
+        </header>
+
+        <ul class="neo-schedule">
+            {% for schedule in schedules %}
+                <li class="neo-schedule__row">
+                    <span class="neo-schedule__day">{{ schedule.get_day_of_week_display }}</span>
+                    {% if schedule.is_day_off %}
+                        <span class="neo-tag">Day off</span>
+                    {% else %}
+                        <span class="neo-schedule__time">
+                            {{ schedule.start_time|time:"g:i A" }}
+                            <em>—</em>
+                            {{ schedule.end_time|time:"g:i A" }}
+                        </span>
+                    {% endif %}
+                </li>
+            {% empty %}
+                <li class="neo-schedule__row">
+                    <span class="neo-muted">No schedule has been configured yet.</span>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- Account status + actions -->
+    <div class="neo-grid-2">
+        <div class="neo-panel">
+            <header class="neo-panel__head">
+                <div class="neo-section-label">Account status</div>
+            </header>
+            <dl class="neo-dl neo-dl--stack">
+                <div>
+                    <dt>Account</dt>
+                    <dd>
+                        {% if staff.user.is_active %}
+                            <span class="neo-dot neo-dot--on"></span> Active
+                        {% else %}
+                            <span class="neo-dot neo-dot--off"></span> Inactive
+                        {% endif %}
+                    </dd>
+                </div>
+                <div>
+                    <dt>Availability</dt>
+                    <dd>
+                        {% if staff.is_available %}
+                            <span class="neo-dot neo-dot--on"></span> Available
+                        {% else %}
+                            <span class="neo-dot neo-dot--off"></span> Unavailable
+                        {% endif %}
+                    </dd>
+                </div>
+            </dl>
+        </div>
+
+        <div class="neo-panel">
+            <header class="neo-panel__head">
+                <div class="neo-section-label">Actions</div>
+            </header>
+            <div class="neo-action-stack">
+                <a href="{% url 'staff_edit' staff.id %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                    <i class="fas fa-pen"></i>
+                    <span>Edit staff</span>
+                </a>
+                <a href="{% url 'staff_schedule' staff.id %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                    <i class="fas fa-clock"></i>
+                    <span>Manage schedule</span>
+                </a>
+                {% if staff.user.is_active %}
+                    <a href="{% url 'staff_deactivate' staff.id %}" class="neo-btn neo-btn--warn neo-btn--sm">
+                        <i class="fas fa-ban"></i>
+                        <span>Deactivate</span>
+                    </a>
+                {% else %}
+                    <a href="{% url 'staff_reactivate' staff.id %}" class="neo-btn neo-btn--sage neo-btn--sm">
+                        <i class="fas fa-circle-check"></i>
+                        <span>Reactivate</span>
+                    </a>
+                {% endif %}
+                <a href="{% url 'staff_delete' staff.id %}" class="neo-btn neo-btn--danger neo-btn--sm">
+                    <i class="fas fa-trash"></i>
+                    <span>Delete staff</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+</section>
+{% endblock %}

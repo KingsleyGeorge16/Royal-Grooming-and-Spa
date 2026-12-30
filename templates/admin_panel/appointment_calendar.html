@@ -1,0 +1,346 @@
+{% extends 'base.html' %}
+
+{% block title %}Appointment Calendar — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+
+<section class="neo-workspace neo-calendar">
+
+    <!-- HEADER -->
+    <header class="neo-workspace__head">
+        <div>
+            <span class="neo-eyebrow">Appointment Management</span>
+            <h1>Appointment Calendar</h1>
+            <p>Manage and monitor your salon appointments.</p>
+        </div>
+
+        <div class="neo-calendar__header-actions">
+            <a href="{% url 'appointment_list' %}" class="neo-btn neo-btn--outline">
+                <i class="fas fa-list"></i>
+                <span>Appointment List</span>
+            </a>
+
+            <a href="{% url 'admin_dashboard' %}" class="neo-btn neo-btn--sm">
+                <i class="fas fa-th-large"></i>
+                <span>Dashboard</span>
+            </a>
+        </div>
+    </header>
+
+
+    <!-- CALENDAR SUMMARY -->
+    <div class="neo-stats-grid">
+
+        <div class="neo-stat-card">
+            <span class="neo-stat-card__label">Total Appointments</span>
+            <strong class="neo-stat-card__value">{{ total_appointments }}</strong>
+            <small class="neo-stat-card__hint">in selected period</small>
+        </div>
+
+        <div class="neo-stat-card">
+            <span class="neo-stat-card__label">Selected Period</span>
+            <strong class="neo-stat-card__value neo-stat-card__value--sm">{{ calendar_title }}</strong>
+            <small class="neo-stat-card__hint">{{ start_date|date:'d M Y' }} – {{ end_date|date:'d M Y' }}</small>
+        </div>
+
+        <div class="neo-stat-card neo-stat-card--accent">
+            <span class="neo-stat-card__label">View Mode</span>
+            <strong class="neo-stat-card__value neo-stat-card__value--sm">{{ view_type|capfirst }} View</strong>
+            <small class="neo-stat-card__hint">
+                {% if selected_staff_id %}
+                    Filtered by staff
+                {% else %}
+                    All staff
+                {% endif %}
+            </small>
+        </div>
+
+    </div>
+
+
+    <!-- CALENDAR CONTROLS -->
+    <div class="neo-panel neo-calendar__controls-panel">
+
+        <div class="neo-calendar__toolbar">
+
+            <div class="neo-calendar__navigation">
+
+                <a href="?view={{ view_type }}&date={{ previous_date|date:'Y-m-d' }}&staff={{ selected_staff_id }}"
+                   class="neo-calendar__nav-btn"
+                   aria-label="Previous period">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+
+                <h2 class="neo-calendar__title">{{ calendar_title }}</h2>
+
+                <a href="?view={{ view_type }}&date={{ next_date|date:'Y-m-d' }}&staff={{ selected_staff_id }}"
+                   class="neo-calendar__nav-btn"
+                   aria-label="Next period">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+
+                <a href="?view={{ view_type }}&date={{ today|date:'Y-m-d' }}&staff={{ selected_staff_id }}"
+                   class="neo-btn neo-btn--ghost neo-btn--sm neo-calendar__today-btn">
+                    <i class="fas fa-calendar-day"></i>
+                    <span>Today</span>
+                </a>
+
+            </div>
+
+
+            <div class="neo-calendar__filters">
+
+                <div class="neo-calendar__view-switch" role="tablist" aria-label="Calendar view">
+                    <a href="?view=day&date={{ selected_date|date:'Y-m-d' }}&staff={{ selected_staff_id }}"
+                       role="tab"
+                       aria-selected="{% if view_type == 'day' %}true{% else %}false{% endif %}"
+                       class="{% if view_type == 'day' %}active{% endif %}">
+                        Day
+                    </a>
+
+                    <a href="?view=week&date={{ selected_date|date:'Y-m-d' }}&staff={{ selected_staff_id }}"
+                       role="tab"
+                       aria-selected="{% if view_type == 'week' %}true{% else %}false{% endif %}"
+                       class="{% if view_type == 'week' %}active{% endif %}">
+                        Week
+                    </a>
+
+                    <a href="?view=month&date={{ selected_date|date:'Y-m-d' }}&staff={{ selected_staff_id }}"
+                       role="tab"
+                       aria-selected="{% if view_type == 'month' %}true{% else %}false{% endif %}"
+                       class="{% if view_type == 'month' %}active{% endif %}">
+                        Month
+                    </a>
+                </div>
+
+                <form method="GET" class="neo-calendar__filter-form">
+
+                    <input type="hidden" name="view" value="{{ view_type }}">
+
+                    <div class="neo-calendar__filter-field">
+                        <label for="cal-date" class="neo-calendar__filter-label">Date</label>
+                        <input type="date"
+                               id="cal-date"
+                               name="date"
+                               value="{{ selected_date|date:'Y-m-d' }}"
+                               class="neo-calendar__input">
+                    </div>
+
+                    <div class="neo-calendar__filter-field">
+                        <label for="cal-staff" class="neo-calendar__filter-label">Staff</label>
+                        <select name="staff" id="cal-staff" class="neo-calendar__select">
+                            <option value="">All Staff</option>
+
+                            {% for staff_member in staff_options %}
+                                <option value="{{ staff_member.id }}"
+                                    {% if selected_staff_id == staff_member.id|stringformat:"s" %}
+                                        selected
+                                    {% endif %}>
+                                    {{ staff_member.user.get_full_name|default:staff_member.user.username }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <button type="submit" class="neo-btn neo-btn--sm neo-calendar__apply-btn">
+                        <i class="fas fa-filter"></i>
+                        <span>Apply</span>
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- CALENDAR LEGEND -->
+    <div class="neo-calendar__legend">
+
+        <span><i class="status-dot pending"></i> Pending</span>
+        <span><i class="status-dot confirmed"></i> Confirmed</span>
+        <span><i class="status-dot in-progress"></i> In Progress</span>
+        <span><i class="status-dot completed"></i> Completed</span>
+        <span><i class="status-dot cancelled"></i> Cancelled</span>
+        <span><i class="status-dot no-show"></i> No Show</span>
+
+    </div>
+
+
+    <!-- DAILY VIEW -->
+    {% if view_type == 'day' %}
+
+        <div class="neo-panel neo-calendar__day-panel">
+
+            <div class="neo-panel__head">
+                <h2>{{ calendar_title }}</h2>
+                <span class="neo-calendar__day-count">
+                    {{ total_appointments }} appointment{{ total_appointments|pluralize }}
+                </span>
+            </div>
+
+            {% for day in calendar_days %}
+
+                {% if day.appointments %}
+
+                    <div class="neo-calendar__day-list">
+
+                        {% for appointment in day.appointments %}
+
+                            <a href="{% url 'appointment_detail' appointment.id %}"
+                               class="neo-calendar__appointment status-{{ appointment.status|lower }}">
+
+                                <div class="neo-calendar__appointment-time">
+                                    <strong>{{ appointment.start_time|time:'h:i A' }}</strong>
+
+                                    {% if appointment.end_time %}
+                                        <small>– {{ appointment.end_time|time:'h:i A' }}</small>
+                                    {% endif %}
+                                </div>
+
+                                <div class="neo-calendar__appointment-info">
+                                    <strong>{{ appointment.customer_name }}</strong>
+                                    <span>{{ appointment.service.name }}</span>
+
+                                    <small>
+                                        {% if appointment.staff %}
+                                            <i class="fas fa-user-scissors"></i>
+                                            {{ appointment.staff.user.get_full_name|default:appointment.staff.user.username }}
+                                        {% else %}
+                                            <i class="fas fa-user-slash"></i>
+                                            Unassigned
+                                        {% endif %}
+                                        &bull;
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        {{ appointment.get_location_display }}
+                                    </small>
+                                </div>
+
+                                <span class="neo-calendar__status status-{{ appointment.status|lower }}">
+                                    {{ appointment.get_status_display }}
+                                </span>
+
+                            </a>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+
+                    <div class="neo-empty-state">
+                        <i class="fas fa-calendar-xmark neo-empty-state__icon"></i>
+                        <h3>No appointments scheduled</h3>
+                        <p>There are no appointments for this date.</p>
+                    </div>
+
+                {% endif %}
+
+            {% endfor %}
+
+        </div>
+
+
+    <!-- WEEKLY AND MONTHLY VIEW -->
+    {% else %}
+
+        <div class="neo-panel neo-calendar__grid-panel">
+
+            <div class="neo-calendar__grid">
+
+                <!-- WEEKDAY HEADINGS -->
+                <div class="neo-calendar__weekday">Monday</div>
+                <div class="neo-calendar__weekday">Tuesday</div>
+                <div class="neo-calendar__weekday">Wednesday</div>
+                <div class="neo-calendar__weekday">Thursday</div>
+                <div class="neo-calendar__weekday">Friday</div>
+                <div class="neo-calendar__weekday">Saturday</div>
+                <div class="neo-calendar__weekday">Sunday</div>
+
+
+                <!-- CALENDAR DAYS -->
+                {% for day in calendar_days %}
+
+                <div class="neo-calendar__day
+                    {% if day.is_today %}is-today{% endif %}
+                    {% if not day.is_current_month and view_type == 'month' %}is-outside-month{% endif %}
+                    {% if day.appointments|length > 1 %}has-scroll{% endif %}">
+
+                    <div class="neo-calendar__day-header">
+                        <span class="neo-calendar__day-number">{{ day.date|date:'d' }}</span>
+
+                        {% if day.is_today %}
+                            <small class="neo-calendar__today-tag">Today</small>
+                        {% endif %}
+
+                        {% if day.appointments|length > 1 %}
+                            <small class="neo-calendar__count-tag">
+                                {{ day.appointments|length }}
+                            </small>
+                        {% endif %}
+                    </div>
+
+
+                    <div class="neo-calendar__day-appointments
+                        {% if day.appointments|length > 1 %}is-scrollable{% endif %}">
+
+                        {% for appointment in day.appointments %}
+
+                            <a href="{% url 'appointment_detail' appointment.id %}"
+                            class="neo-calendar__event status-{{ appointment.status|lower }}">
+
+                                <strong>
+                                    <i class="fas fa-clock"></i>
+                                    {{ appointment.start_time|time:'h:i A' }}
+                                </strong>
+
+                                <span>{{ appointment.customer_name }}</span>
+
+                                <small>{{ appointment.service.name }}</small>
+
+                                <small class="neo-calendar__event-staff">
+                                    <i class="fas fa-user"></i>
+
+                                    {% if appointment.staff %}
+                                        {{ appointment.staff.user.get_full_name|default:appointment.staff.user.username }}
+                                    {% else %}
+                                        Unassigned
+                                    {% endif %}
+                                </small>
+
+                            </a>
+
+                        {% empty %}
+
+                            <span class="neo-calendar__no-event">
+                                No appointments
+                            </span>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+        </div>
+
+    {% endif %}
+
+
+    <!-- FOOTER -->
+    <div class="neo-calendar__footer">
+        <p>
+            <i class="fas fa-circle-info"></i>
+            Showing {{ total_appointments }} appointment{{ total_appointments|pluralize }}
+            from {{ start_date|date:'d M Y' }} to {{ end_date|date:'d M Y' }}.
+        </p>
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block title %}My Profile — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+<section class="neo-workspace">
+
+    <!-- ===== Header ===== -->
+    <header class="neo-workspace__head">
+        <div>
+            <div class="neo-section-label">Staff profile</div>
+            <h1>My <em>profile.</em></h1>
+            <p class="neo-muted">
+                View and manage your professional profile information.
+            </p>
+        </div>
+
+        <div class="neo-workspace__actions">
+            <a href="{% url 'staff_dashboard' %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                <i class="fas fa-arrow-left"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="{% url 'staff_profile_edit' %}" class="neo-btn neo-btn--sm">
+                <i class="fas fa-pen"></i>
+                <span>Edit profile</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- ===== Summary stats ===== -->
+    <section class="neo-stats">
+        <div class="neo-stat">
+            <span class="neo-stat__k">Role</span>
+            <strong class="neo-stat__v neo-stat__v--text">
+                {{ staff.user.get_role_display }}
+            </strong>
+            <span class="neo-stat__l">
+                {{ staff.job_title|default:"Salon staff" }}
+            </span>
+        </div>
+
+        <div class="neo-stat">
+            <span class="neo-stat__k">Experience</span>
+            <strong class="neo-stat__v">
+                {{ staff.years_of_experience }}
+            </strong>
+            <span class="neo-stat__l">
+                year{{ staff.years_of_experience|pluralize }} on the floor
+            </span>
+        </div>
+
+        <div class="neo-stat">
+            <span class="neo-stat__k">Specialization</span>
+            <strong class="neo-stat__v neo-stat__v--text">
+                {{ staff.specialization|default:"General" }}
+            </strong>
+            <span class="neo-stat__l">focus area</span>
+        </div>
+
+        <div class="neo-stat {% if staff.is_available %}neo-stat--accent{% endif %}">
+            <span class="neo-stat__k">Status</span>
+            <strong class="neo-stat__v neo-stat__v--text">
+                {% if staff.is_available %}Available{% else %}Unavailable{% endif %}
+            </strong>
+            <span class="neo-stat__l">
+                {% if staff.is_available %}accepting bookings{% else %}not accepting bookings{% endif %}
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== Profile + Info grid ===== -->
+    <div class="neo-grid-2">
+
+        <!-- ===== Profile card ===== -->
+        <div class="neo-panel neo-panel--hero">
+            <div class="neo-profile-hero">
+                <div class="neo-profile-hero__media">
+                    {% if staff.profile_photo %}
+                        <img src="{{ staff.profile_photo.url }}"
+                             alt="{{ staff.user.get_full_name }}"
+                             class="neo-profile-hero__photo">
+                    {% else %}
+                        <span class="neo-avatar neo-avatar--xl">
+                            {{ staff.user.first_name|first|upper }}
+                        </span>
+                    {% endif %}
+                </div>
+
+                <div class="neo-profile-hero__meta">
+                    <span class="neo-pill">{{ staff.user.get_role_display }}</span>
+
+                    <h2 class="neo-h3">{{ staff.user.get_full_name }}</h2>
+
+                    <p class="neo-muted">
+                        {{ staff.job_title|default:"Salon staff" }}
+                    </p>
+
+                    <div class="neo-profile-hero__status">
+                        {% if staff.is_available %}
+                            <span class="neo-badge neo-badge--on">
+                                <span class="neo-dot neo-dot--on"></span> Available
+                            </span>
+                        {% else %}
+                            <span class="neo-badge neo-badge--off">
+                                <span class="neo-dot neo-dot--off"></span> Unavailable
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Professional information ===== -->
+        <div class="neo-panel">
+            <header class="neo-panel__head">
+                <div>
+                    <div class="neo-section-label">Professional</div>
+                    <h2 class="neo-h3">Professional information</h2>
+                </div>
+            </header>
+
+            <dl class="neo-dl neo-dl--stack">
+                <div>
+                    <dt>Role</dt>
+                    <dd>{{ staff.user.get_role_display }}</dd>
+                </div>
+                <div>
+                    <dt>Job title</dt>
+                    <dd>{{ staff.job_title|default:"Not specified" }}</dd>
+                </div>
+                <div>
+                    <dt>Years of experience</dt>
+                    <dd>{{ staff.years_of_experience }} year{{ staff.years_of_experience|pluralize }}</dd>
+                </div>
+                <div>
+                    <dt>Specialization</dt>
+                    <dd>{{ staff.specialization|default:"Not specified" }}</dd>
+                </div>
+            </dl>
+        </div>
+    </div>
+
+    <!-- ===== Contact information ===== -->
+    <div class="neo-panel">
+        <header class="neo-panel__head">
+            <div>
+                <div class="neo-section-label">Contact</div>
+                <h2 class="neo-h3">Contact information</h2>
+            </div>
+        </header>
+
+        <dl class="neo-dl neo-dl--stack">
+            <div>
+                <dt>First name</dt>
+                <dd>{{ staff.user.first_name }}</dd>
+            </div>
+            <div>
+                <dt>Last name</dt>
+                <dd>{{ staff.user.last_name }}</dd>
+            </div>
+            <div>
+                <dt>Email</dt>
+                <dd>
+                    {% if staff.user.email %}
+                        <a href="mailto:{{ staff.user.email }}" class="neo-link">{{ staff.user.email }}</a>
+                    {% else %}
+                        Not specified
+                    {% endif %}
+                </dd>
+            </div>
+            <div>
+                <dt>Phone</dt>
+                <dd>
+                    {% if staff.user.phone_number %}
+                        <a href="tel:{{ staff.user.phone_number }}" class="neo-link">{{ staff.user.phone_number }}</a>
+                    {% else %}
+                        Not specified
+                    {% endif %}
+                </dd>
+            </div>
+        </dl>
+    </div>
+
+    <!-- ===== Biography ===== -->
+    <div class="neo-panel">
+        <header class="neo-panel__head">
+            <div>
+                <div class="neo-section-label">About me</div>
+                <h2 class="neo-h3">Biography</h2>
+            </div>
+        </header>
+
+        {% if staff.bio %}
+            <div class="neo-notes">
+                {{ staff.bio|linebreaksbr }}
+            </div>
+        {% else %}
+            <div class="neo-empty neo-empty--sm">
+                <div class="neo-empty__icon"><i class="fas fa-feather"></i></div>
+                <h3>No bio added yet</h3>
+                <p>
+                    Add a short professional biography so customers
+                    can learn more about you.
+                </p>
+                <a href="{% url 'staff_profile_edit' %}" class="neo-btn neo-btn--sm" style="margin-top: 12px;">
+                    <i class="fas fa-pen"></i>
+                    <span>Add bio</span>
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+</section>
+{% endblock %}

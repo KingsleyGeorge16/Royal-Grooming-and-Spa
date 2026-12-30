@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+{% block title %}Edit {{ staff.user.get_full_name }} — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+<section class="neo-workspace">
+
+    <header class="neo-workspace__head">
+        <div>
+            <a href="{% url 'staff_detail' staff.id %}" class="neo-back">
+                <i class="fas fa-arrow-left"></i> Back to profile
+            </a>
+            <div class="neo-section-label" style="margin-top: 16px;">Editing</div>
+            <h1>{{ staff.user.first_name }} <em>{{ staff.user.last_name }}</em></h1>
+            <p class="neo-muted">Update account and professional information.</p>
+        </div>
+    </header>
+
+    {% if messages %}
+        <div class="neo-toasts-inline">
+            {% for message in messages %}
+                <div class="neo-toast neo-toast--{{ message.tags|default:'info' }}">
+                    <span class="neo-toast__dot"></span>
+                    <span>{{ message }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data" class="neo-panel">
+        {% csrf_token %}
+
+        <!-- 01 Personal -->
+        <div class="neo-form__section">
+            <header class="neo-form__head">
+                <div class="neo-section-label">01 — Personal information</div>
+                <p class="neo-muted">Basic details associated with this account.</p>
+            </header>
+
+            <div class="neo-form__grid">
+                <div class="neo-field">
+                    <label for="first_name">First name</label>
+                    <input type="text" id="first_name" name="first_name" class="neo-input" value="{{ user.first_name }}" required>
+                </div>
+                <div class="neo-field">
+                    <label for="last_name">Last name</label>
+                    <input type="text" id="last_name" name="last_name" class="neo-input" value="{{ user.last_name }}" required>
+                </div>
+                <div class="neo-field">
+                    <label for="email">Email address</label>
+                    <input type="email" id="email" name="email" class="neo-input" value="{{ user.email }}" required>
+                </div>
+                <div class="neo-field">
+                    <label for="phone_number">Phone number</label>
+                    <input type="text" id="phone_number" name="phone_number" class="neo-input" value="{{ user.phone_number }}">
+                </div>
+                <div class="neo-field neo-field--full">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" class="neo-input" value="{{ user.username }}" disabled>
+                    <small class="neo-hint">
+                        <i class="fas fa-lock"></i>
+                        Usernames cannot be changed from this page.
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <!-- 02 Professional -->
+        <div class="neo-form__section">
+            <header class="neo-form__head">
+                <div class="neo-section-label">02 — Professional</div>
+                <p class="neo-muted">Role, craft, and public-facing details.</p>
+            </header>
+
+            <div class="neo-form__grid">
+                <div class="neo-field">
+                    <label for="role">Role</label>
+                    <select id="role" name="role" class="neo-input" required>
+                        {% for value, label in roles %}
+                            {% if value != 'OWNER' %}
+                                <option value="{{ value }}" {% if user.role == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="neo-field">
+                    <label for="job_title">Job title</label>
+                    <input type="text" id="job_title" name="job_title" class="neo-input" value="{{ staff.job_title }}" placeholder="e.g. Senior barber">
+                </div>
+                <div class="neo-field">
+                    <label for="years_of_experience">Years of experience</label>
+                    <input type="number" id="years_of_experience" name="years_of_experience" class="neo-input" value="{{ staff.years_of_experience }}" min="0" max="100">
+                </div>
+                <div class="neo-field">
+                    <label for="specialization">Specialization</label>
+                    <input type="text" id="specialization" name="specialization" class="neo-input" value="{{ staff.specialization }}" placeholder="e.g. Fades, locs, facials">
+                </div>
+                <div class="neo-field neo-field--full">
+                    <label for="bio">Professional bio</label>
+                    <textarea id="bio" name="bio" class="neo-input" rows="5" placeholder="Write a short professional biography…">{{ staff.bio }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- 03 Portrait -->
+        <div class="neo-form__section">
+            <header class="neo-form__head">
+                <div class="neo-section-label">03 — Portrait</div>
+                <p class="neo-muted">Shown on the staff profile and public site.</p>
+            </header>
+
+            <div class="neo-photo-editor">
+                <div class="neo-photo-editor__preview" data-photo-preview>
+                    {% if staff.profile_photo %}
+                        <img src="{{ staff.profile_photo.url }}" alt="{{ user.get_full_name }}">
+                    {% else %}
+                        <span class="neo-avatar neo-avatar--xl">
+                            {{ user.first_name|first|upper }}
+                        </span>
+                    {% endif %}
+                </div>
+
+                <div class="neo-photo-editor__upload">
+                    <label for="profile_photo" class="neo-upload-trigger">
+                        <span class="neo-upload-trigger__icon"><i class="fas fa-cloud-arrow-up"></i></span>
+                        <span class="neo-upload-trigger__text">
+                            <strong>Choose a new photo</strong>
+                            <small>JPG or PNG · square works best</small>
+                        </span>
+                    </label>
+                    <input type="file" id="profile_photo" name="profile_photo" accept="image/*" data-photo-input hidden>
+                </div>
+            </div>
+        </div>
+
+        <!-- 04 Availability -->
+        <div class="neo-form__section">
+            <header class="neo-form__head">
+                <div class="neo-section-label">04 — Availability & visibility</div>
+                <p class="neo-muted">Control booking eligibility and public listing.</p>
+            </header>
+
+            <div class="neo-settings">
+                <label class="neo-setting">
+                    <div class="neo-setting__text">
+                        <strong>Available for appointments</strong>
+                        <span>Include this staff member when customers book.</span>
+                    </div>
+                    <span class="neo-switch">
+                        <input type="checkbox" name="is_available" {% if staff.is_available %}checked{% endif %}>
+                        <span class="neo-switch__track"><span class="neo-switch__thumb"></span></span>
+                    </span>
+                </label>
+
+                <label class="neo-setting">
+                    <div class="neo-setting__text">
+                        <strong>Show on website</strong>
+                        <span>Display this staff member on the public site.</span>
+                    </div>
+                    <span class="neo-switch">
+                        <input type="checkbox" name="show_on_website" {% if staff.show_on_website %}checked{% endif %}>
+                        <span class="neo-switch__track"><span class="neo-switch__thumb"></span></span>
+                    </span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Submit -->
+        <div class="neo-form__submit">
+            <a href="{% url 'staff_detail' staff.id %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                <span>Cancel</span>
+            </a>
+            <button type="submit" class="neo-btn">
+                <span>Save changes</span>
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </form>
+
+</section>
+
+<script>
+    (function () {
+        const input = document.querySelector('[data-photo-input]');
+        const preview = document.querySelector('[data-photo-preview]');
+        if (!input || !preview) return;
+
+        input.addEventListener('change', function () {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            preview.innerHTML = '<img src="' + url + '" alt="Preview">';
+        });
+    })();
+</script>
+{% endblock %}

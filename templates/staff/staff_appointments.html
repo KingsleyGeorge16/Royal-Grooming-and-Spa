@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+{% block title %}My Appointments — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+<section class="neo-workspace">
+
+    <!-- ===== Header ===== -->
+    <header class="neo-workspace__head">
+        <div>
+            <div class="neo-section-label">Staff workspace</div>
+            <h1>My <em>appointments.</em></h1>
+            <p class="neo-muted">View and manage appointments assigned to you.</p>
+        </div>
+        <div class="neo-workspace__actions">
+            <a href="{% url 'staff_dashboard' %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                <i class="fas fa-arrow-left"></i>
+                <span>Dashboard</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- ===== Stats ===== -->
+    <section class="neo-stats">
+        <div class="neo-stat">
+            <span class="neo-stat__k">Total</span>
+            <strong class="neo-stat__v">{{ appointments|length }}</strong>
+            <span class="neo-stat__l">
+                appointment{{ appointments|length|pluralize }}
+            </span>
+        </div>
+
+        <div class="neo-stat">
+            <span class="neo-stat__k">Filtered</span>
+            <strong class="neo-stat__v">
+                {% if status_filter %}1{% else %}—{% endif %}
+            </strong>
+            <span class="neo-stat__l">
+                {% if status_filter %}{{ status_filter|title }}{% else %}no filter{% endif %}
+            </span>
+        </div>
+
+        <div class="neo-stat neo-stat--accent">
+            <span class="neo-stat__k">Staff member</span>
+            <strong class="neo-stat__v neo-stat__v--text">
+                {{ staff.user.get_full_name|default:staff.user.username }}
+            </strong>
+            <span class="neo-stat__l">
+                {{ staff.job_title|default:"Salon staff" }}
+            </span>
+        </div>
+    </section>
+
+    <!-- ===== Filter bar ===== -->
+    <section class="neo-panel">
+        <header class="neo-panel__head">
+            <div>
+                <div class="neo-section-label">Filter</div>
+                <h2 class="neo-h3">Appointment history</h2>
+            </div>
+        </header>
+
+        <form method="get" class="neo-filter-bar">
+            <div class="neo-field neo-field--inline">
+                <label for="status">Status</label>
+                <select name="status" id="status" class="neo-input">
+                    <option value="">All appointments</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="neo-filter-bar__actions">
+                <button type="submit" class="neo-btn neo-btn--sm">
+                    <i class="fas fa-filter"></i>
+                    <span>Apply filter</span>
+                </button>
+
+                {% if status_filter %}
+                    <a href="{% url 'staff_appointments' %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                        <i class="fas fa-xmark"></i>
+                        <span>Clear</span>
+                    </a>
+                {% endif %}
+            </div>
+        </form>
+    </section>
+
+    <!-- ===== Appointments table ===== -->
+    <section class="neo-panel neo-panel--wide">
+        <header class="neo-panel__head">
+            <div>
+                <div class="neo-section-label">Appointments</div>
+                <h2 class="neo-h3">
+                    {% if status_filter %}
+                        {{ status_filter|title }} appointments
+                    {% else %}
+                        All appointments
+                    {% endif %}
+                </h2>
+            </div>
+            <span class="neo-pill">
+                {{ appointments|length }} result{{ appointments|length|pluralize }}
+            </span>
+        </header>
+
+        {% if appointments %}
+            <div class="neo-table-wrap">
+                <table class="neo-table">
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Service</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                            <th>Payment</th>
+                            <th class="neo-table__actions-col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appointment in appointments %}
+                            <tr>
+                                <!-- Customer -->
+                                <td>
+                                    <div class="neo-table__profile">
+                                        <span class="neo-avatar neo-avatar--sm">
+                                            {{ appointment.customer_name|first|upper }}
+                                        </span>
+                                        <div class="neo-table__profile-text">
+                                            <strong>{{ appointment.customer_name }}</strong>
+                                            <small>{{ appointment.customer_phone }}</small>
+                                            {% if appointment.customer_email %}
+                                                <small>{{ appointment.customer_email }}</small>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- Service -->
+                                <td>
+                                    <strong class="neo-table__strong">{{ appointment.service.name }}</strong>
+                                    <span class="neo-table__muted">{{ appointment.service.category.name }}</span>
+                                </td>
+
+                                <!-- Date -->
+                                <td>
+                                    <strong class="neo-table__strong">{{ appointment.appointment_date|date:"D, M j, Y" }}</strong>
+                                </td>
+
+                                <!-- Time -->
+                                <td>
+                                    <strong class="neo-table__strong">{{ appointment.start_time|time:"g:i A" }}</strong>
+                                    {% if appointment.end_time %}
+                                        <span class="neo-table__muted">→ {{ appointment.end_time|time:"g:i A" }}</span>
+                                    {% endif %}
+                                </td>
+
+                                <!-- Location -->
+                                <td>
+                                    {% if appointment.location == 'IN_SHOP' %}
+                                        <span class="neo-badge">
+                                            <i class="fas fa-store"></i> In-shop
+                                        </span>
+                                    {% else %}
+                                        <span class="neo-badge">
+                                            <i class="fas fa-house"></i> Home service
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <!-- Status -->
+                                <td>
+                                    <span class="neo-status neo-status--{{ appointment.status|lower }}">
+                                        {{ appointment.get_status_display }}
+                                    </span>
+                                </td>
+
+                                <!-- Payment -->
+                                <td>
+                                    <span class="neo-status neo-status--{{ appointment.payment_status|lower }}">
+                                        {{ appointment.get_payment_status_display }}
+                                    </span>
+                                </td>
+
+                                <!-- Action -->
+                                <td>
+                                    <div class="neo-table__actions">
+                                        <a href="{% url 'staff_appointment_detail' appointment.id %}"
+                                           class="neo-table__action">
+                                            View
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <!-- ===== Empty state ===== -->
+            <div class="neo-empty">
+                <div class="neo-empty__icon">
+                    <i class="fas fa-calendar-xmark"></i>
+                </div>
+                <h3>No appointments</h3>
+                <p>
+                    {% if status_filter %}
+                        No appointments match this filter.
+                    {% else %}
+                        You currently have no appointments assigned to you.
+                    {% endif %}
+                </p>
+                {% if status_filter %}
+                    <a href="{% url 'staff_appointments' %}" class="neo-btn neo-btn--sm" style="margin-top: 12px;">
+                        <i class="fas fa-list"></i>
+                        <span>View all appointments</span>
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </section>
+
+</section>
+{% endblock %}

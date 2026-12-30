@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+
+{% block title %}Message Details — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+<section class="neo-workspace neo-workspace--narrow">
+
+    <!-- ===== Header ===== -->
+    <header class="neo-workspace__head">
+        <div>
+            <a href="{% url 'contact_message_list' %}" class="neo-back">
+                <i class="fas fa-arrow-left"></i> Back to messages
+            </a>
+            <div class="neo-section-label" style="margin-top: 16px;">Message details</div>
+            <h1>{{ customer_message.subject }}</h1>
+            <p class="neo-muted">
+                Received {{ customer_message.created_at|date:"F d, Y" }}
+                at {{ customer_message.created_at|date:"g:i A" }}
+            </p>
+        </div>
+
+        <div class="neo-workspace__actions">
+            <span class="neo-status neo-status--{{ customer_message.status|lower }}">
+                {{ customer_message.get_status_display }}
+            </span>
+        </div>
+    </header>
+
+    <!-- ===== Customer info ===== -->
+    <div class="neo-panel">
+        <header class="neo-panel__head">
+            <div>
+                <div class="neo-section-label">Customer</div>
+                <h2 class="neo-h3">Customer information</h2>
+            </div>
+        </header>
+
+        <dl class="neo-dl neo-dl--stack">
+            <div>
+                <dt>Customer name</dt>
+                <dd>{{ customer_message.name }}</dd>
+            </div>
+            <div>
+                <dt>Email address</dt>
+                <dd>
+                    <a href="mailto:{{ customer_message.email }}" class="neo-link">
+                        {{ customer_message.email }}
+                    </a>
+                </dd>
+            </div>
+            <div>
+                <dt>Phone number</dt>
+                <dd>
+                    {% if customer_message.phone %}
+                        <a href="tel:{{ customer_message.phone }}" class="neo-link">
+                            {{ customer_message.phone }}
+                        </a>
+                    {% else %}
+                        <span class="neo-muted">Not provided</span>
+                    {% endif %}
+                </dd>
+            </div>
+            <div>
+                <dt>Date received</dt>
+                <dd>{{ customer_message.created_at|date:"F d, Y · g:i A" }}</dd>
+            </div>
+        </dl>
+    </div>
+
+    <!-- ===== Message body ===== -->
+    <div class="neo-panel">
+        <header class="neo-panel__head">
+            <div>
+                <div class="neo-section-label">Message</div>
+                <h2 class="neo-h3">Customer message</h2>
+            </div>
+        </header>
+
+        <div class="neo-notes">
+            {{ customer_message.message|linebreaksbr }}
+        </div>
+    </div>
+
+    <!-- ===== Reply ===== -->
+    <div class="neo-panel">
+        <header class="neo-panel__head">
+            <div>
+                <div class="neo-section-label">Reply</div>
+                <h2 class="neo-h3">Reply to customer</h2>
+                <p class="neo-muted" style="margin-top: 6px; font-size: 0.88rem;">
+                    Your response will be sent directly to
+                    <strong style="color: var(--neon);">{{ customer_message.email }}</strong>.
+                </p>
+            </div>
+
+            {% if customer_message.last_reply %}
+                <span class="neo-pill neo-pill--live">
+                    <span class="neo-pill__dot"></span> Replied
+                </span>
+            {% endif %}
+        </header>
+
+        <!-- Previous reply -->
+        {% if customer_message.last_reply %}
+            <div class="neo-reply-history">
+                <div class="neo-reply-history__label">
+                    <i class="fas fa-reply"></i>
+                    Previous reply
+                </div>
+
+                <div class="neo-reply-history__body">
+                    {{ customer_message.last_reply|linebreaksbr }}
+                </div>
+
+                {% if customer_message.replied_at %}
+                    <div class="neo-reply-history__meta">
+                        <i class="fas fa-clock"></i>
+                        Sent on {{ customer_message.replied_at|date:"M d, Y · g:i A" }}
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <!-- Reply form -->
+        <form method="POST"
+              action="{% url 'contact_message_reply' customer_message.id %}"
+              class="neo-form"
+              id="neoReplyForm">
+
+            {% csrf_token %}
+
+            <div class="neo-form__grid">
+                <div class="neo-field neo-field--full">
+                    <label for="reply_message">Your response</label>
+                    <textarea name="reply_message"
+                              id="reply_message"
+                              class="neo-input"
+                              rows="8"
+                              required
+                              placeholder="Hello {{ customer_message.name }}, thank you for contacting Royal Grooming & Spa..."></textarea>
+                    <small class="neo-hint">
+                        <i class="fas fa-paper-plane"></i>
+                        Your reply will be sent as an email to the customer.
+                    </small>
+                </div>
+            </div>
+
+            <div class="neo-form__submit">
+                <a href="{% url 'contact_message_list' %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                    <span>Cancel</span>
+                </a>
+                <button type="submit" class="neo-btn" id="neoReplySubmit">
+                    <span>Send reply</span>
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ===== Manage ===== -->
+    <div class="neo-panel">
+        <header class="neo-panel__head">
+            <div>
+                <div class="neo-section-label">Manage</div>
+                <h2 class="neo-h3">Update message</h2>
+                <p class="neo-muted" style="margin-top: 6px; font-size: 0.85rem;">
+                    Changing the status to "Replied" records that you have responded
+                    to the customer. It does not send an email automatically.
+                </p>
+            </div>
+        </header>
+
+        <div class="neo-message-actions">
+
+            <!-- Update status -->
+            <form method="POST"
+                  action="{% url 'contact_message_update_status' customer_message.id %}"
+                  class="neo-message-status-form">
+                {% csrf_token %}
+
+                <div class="neo-field">
+                    <label for="message-status">Message status</label>
+                    <select name="status" id="message-status" class="neo-input" required>
+                        <option value="UNREAD" {% if customer_message.status == 'UNREAD' %}selected{% endif %}>Unread</option>
+                        <option value="READ" {% if customer_message.status == 'READ' %}selected{% endif %}>Read</option>
+                        <option value="REPLIED" {% if customer_message.status == 'REPLIED' %}selected{% endif %}>Replied</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="neo-btn neo-btn--sm">
+                    <i class="fas fa-circle-check"></i>
+                    <span>Update status</span>
+                </button>
+            </form>
+
+            <!-- Delete -->
+            <form method="POST"
+                  action="{% url 'contact_message_delete' customer_message.id %}"
+                  class="neo-message-delete-form"
+                  onsubmit="return confirm('Are you sure you want to permanently delete this customer message? This action cannot be undone.');">
+                {% csrf_token %}
+                <button type="submit" class="neo-btn neo-btn--danger neo-btn--sm">
+                    <i class="fas fa-trash"></i>
+                    <span>Delete message</span>
+                </button>
+            </form>
+
+        </div>
+    </div>
+
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        const form = document.getElementById('neoReplyForm');
+        const submitBtn = document.getElementById('neoReplySubmit');
+        if (!form || !submitBtn) return;
+
+        form.addEventListener('submit', function (event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                form.reportValidity();
+                return;
+            }
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span>Sending...</span> <i class="fas fa-spinner fa-spin"></i>';
+        });
+    })();
+</script>
+{% endblock %}

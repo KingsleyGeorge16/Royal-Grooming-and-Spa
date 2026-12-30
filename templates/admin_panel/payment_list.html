@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Payment Management — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+<div class="neo-pay-shell">
+    <div class="neo-pay-panel-outer">
+
+        <!-- ===== HEADER ===== -->
+        <header class="neo-pay-header">
+            <div>
+                <h1>Payment Management</h1>
+                <p>Monitor customer payments and manage transaction records.</p>
+            </div>
+            <a href="{% url 'admin_dashboard' %}" class="neo-pay-back">
+                <i class="fas fa-arrow-left"></i>
+                Back to Dashboard
+            </a>
+        </header>
+
+
+        <!-- ===== STATISTICS ===== -->
+        <div class="neo-pay-section">
+            <div class="neo-pay-section-label">Overview</div>
+            <div class="neo-pay-stats">
+
+                <div class="neo-pay-stat">
+                    <div class="neo-pay-stat__top">
+                        <span class="neo-pay-stat__label">Total Payments</span>
+                        <span class="neo-pay-stat__icon"><i class="fas fa-receipt"></i></span>
+                    </div>
+                    <div class="neo-pay-stat__value">{{ total_payments }}</div>
+                    <div class="neo-pay-stat__note">All recorded transactions</div>
+                </div>
+
+                <div class="neo-pay-stat">
+                    <div class="neo-pay-stat__top">
+                        <span class="neo-pay-stat__label">Paid</span>
+                        <span class="neo-pay-stat__icon"><i class="fas fa-check-circle"></i></span>
+                    </div>
+                    <div class="neo-pay-stat__value">{{ paid_count }}</div>
+                    <div class="neo-pay-stat__note">Successful payments</div>
+                </div>
+
+                <div class="neo-pay-stat">
+                    <div class="neo-pay-stat__top">
+                        <span class="neo-pay-stat__label">Pending</span>
+                        <span class="neo-pay-stat__icon"><i class="fas fa-clock"></i></span>
+                    </div>
+                    <div class="neo-pay-stat__value">{{ pending_count }}</div>
+                    <div class="neo-pay-stat__note">Awaiting confirmation</div>
+                </div>
+
+                <div class="neo-pay-stat">
+                    <div class="neo-pay-stat__top">
+                        <span class="neo-pay-stat__label">Unpaid</span>
+                        <span class="neo-pay-stat__icon"><i class="fas fa-wallet"></i></span>
+                    </div>
+                    <div class="neo-pay-stat__value">{{ unpaid_count }}</div>
+                    <div class="neo-pay-stat__note">Outstanding payments</div>
+                </div>
+
+                <div class="neo-pay-stat">
+                    <div class="neo-pay-stat__top">
+                        <span class="neo-pay-stat__label">Failed / Refunded</span>
+                        <span class="neo-pay-stat__icon"><i class="fas fa-exclamation-circle"></i></span>
+                    </div>
+                    <div class="neo-pay-stat__value">{{ failed_count|add:refunded_count }}</div>
+                    <div class="neo-pay-stat__note">Failed: {{ failed_count }} · Refunded: {{ refunded_count }}</div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- ===== REVENUE ===== -->
+        <div class="neo-pay-section">
+            <div class="neo-pay-section-label">Revenue</div>
+            <div class="neo-pay-revenue">
+                <div>
+                    <div class="neo-pay-revenue__label">Total Recorded Paid Payments</div>
+                    <div class="neo-pay-revenue__amount">₦{{ paid_total|floatformat:2 }}</div>
+                </div>
+                <div class="neo-pay-revenue__icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ===== TRANSACTIONS ===== -->
+        <div class="neo-pay-section">
+            <div class="neo-pay-section-label">Transaction Records</div>
+
+            <!-- FILTERS -->
+            <form method="GET" class="neo-pay-filters" style="margin-bottom: 20px;">
+                <div class="neo-pay-search">
+                    <input
+                        type="text"
+                        name="q"
+                        value="{{ search_query }}"
+                        placeholder="Search customer, phone, service or reference..."
+                    >
+                </div>
+
+                <select name="status">
+                    <option value="">All Payment Statuses</option>
+                    {% for value, label in payment_status_choices %}
+                        <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <button type="submit" class="neo-pay-btn">
+                    <i class="fas fa-search"></i>
+                    Search
+                </button>
+
+                {% if search_query or selected_status %}
+                    <a href="{% url 'payment_list' %}" class="neo-pay-reset">Reset</a>
+                {% endif %}
+            </form>
+
+            <!-- TABLE -->
+            <div class="neo-pay-table-wrap">
+                <table class="neo-pay-table">
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Service</th>
+                            <th>Amount</th>
+                            <th>Method</th>
+                            <th>Status</th>
+                            <th>Reference</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for payment in payments %}
+                            <tr>
+                                <td>
+                                    <div class="neo-pay-customer">{{ payment.appointment.customer_name }}</div>
+                                    <div class="neo-pay-sub">{{ payment.appointment.customer_phone }}</div>
+                                </td>
+                                <td>
+                                    <div class="neo-pay-customer">{{ payment.appointment.service.name }}</div>
+                                    <div class="neo-pay-sub">
+                                        {% if payment.appointment.staff %}
+                                            {{ payment.appointment.staff }}
+                                        {% else %}
+                                            Staff not assigned
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="neo-pay-amount">₦{{ payment.amount|floatformat:2 }}</span>
+                                </td>
+                                <td>{{ payment.appointment.get_payment_method_display }}</td>
+                                <td>
+                                    {% if payment.status == 'PAID' %}
+                                        <span class="neo-pay-status neo-pay-status--paid">Paid</span>
+                                    {% elif payment.status == 'PENDING' %}
+                                        <span class="neo-pay-status neo-pay-status--pending">Pending</span>
+                                    {% elif payment.status == 'UNPAID' %}
+                                        <span class="neo-pay-status neo-pay-status--unpaid">Unpaid</span>
+                                    {% elif payment.status == 'FAILED' %}
+                                        <span class="neo-pay-status neo-pay-status--failed">Failed</span>
+                                    {% elif payment.status == 'REFUNDED' %}
+                                        <span class="neo-pay-status neo-pay-status--refunded">Refunded</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="neo-pay-reference">
+                                        {% if payment.transaction_reference %}
+                                            {{ payment.transaction_reference }}
+                                        {% else %}
+                                            Not provided
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div>{{ payment.created_at|date:"d M Y" }}</div>
+                                    <div class="neo-pay-sub">{{ payment.created_at|time:"h:i A" }}</div>
+                                </td>
+                                <td>
+                                    <a href="{% url 'payment_detail' payment.id %}" class="neo-pay-view">
+                                        View Details <i class="fas fa-arrow-right"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="8">
+                                    <div class="neo-pay-empty">
+                                        <div class="neo-pay-empty__icon">
+                                            <i class="fas fa-receipt"></i>
+                                        </div>
+                                        <h3>No Payment Records Found</h3>
+                                        <p>
+                                            {% if search_query or selected_status %}
+                                                No payments match your current search or filter.
+                                            {% else %}
+                                                Payment records will appear here when customers make appointments.
+                                            {% endif %}
+                                        </p>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

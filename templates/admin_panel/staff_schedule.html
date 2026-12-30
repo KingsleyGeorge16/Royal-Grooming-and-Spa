@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Schedule — {{ staff.user.get_full_name }}{% endblock %}
+
+{% block content %}
+<section class="neo-workspace">
+
+    <header class="neo-workspace__head">
+        <div>
+            <div class="neo-section-label">Working hours</div>
+            <h1>{{ staff.user.first_name }}'s <em>schedule.</em></h1>
+            <p class="neo-muted">Set working hours and days off for each day of the week.</p>
+        </div>
+        <a href="{% url 'staff_detail' staff.id %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+            <i class="fas fa-arrow-left"></i>
+            <span>Back to profile</span>
+        </a>
+    </header>
+
+    <form method="POST" class="neo-panel">
+        {% csrf_token %}
+
+        <div class="neo-schedule-edit">
+            {% for row in schedule_rows %}
+                <div class="neo-schedule-edit__row" data-schedule-row data-row="{{ row.value }}">
+
+                    <div class="neo-schedule-edit__day">
+                        <span class="neo-schedule-edit__day-name">{{ row.name }}</span>
+                        <span class="neo-schedule-edit__day-index">0{{ forloop.counter }}</span>
+                    </div>
+
+                    <div class="neo-schedule-edit__field">
+                        <label for="start_time_{{ row.value }}">Start</label>
+                        <input type="time"
+                               id="start_time_{{ row.value }}"
+                               name="start_time_{{ row.value }}"
+                               class="neo-input"
+                               value="{% if row.schedule %}{{ row.schedule.start_time|time:'H:i' }}{% endif %}"
+                               data-time-input>
+                    </div>
+
+                    <div class="neo-schedule-edit__field">
+                        <label for="end_time_{{ row.value }}">End</label>
+                        <input type="time"
+                               id="end_time_{{ row.value }}"
+                               name="end_time_{{ row.value }}"
+                               class="neo-input"
+                               value="{% if row.schedule %}{{ row.schedule.end_time|time:'H:i' }}{% endif %}"
+                               data-time-input>
+                    </div>
+
+                    <label class="neo-switch neo-switch--row">
+                        <input type="checkbox"
+                               name="day_off_{{ row.value }}"
+                               data-day-off
+                               {% if row.schedule and row.schedule.is_day_off %}checked{% endif %}>
+                        <span class="neo-switch__track"><span class="neo-switch__thumb"></span></span>
+                        <span class="neo-switch__label">Day off</span>
+                    </label>
+
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="neo-form__submit">
+            <p class="neo-hint">
+                <i class="fas fa-circle-info"></i>
+                Changes take effect immediately on save.
+            </p>
+            <button type="submit" class="neo-btn">
+                <span>Save schedule</span>
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </form>
+
+</section>
+
+<script>
+    (function () {
+        document.querySelectorAll('[data-schedule-row]').forEach(function (row) {
+            const dayOff = row.querySelector('[data-day-off]');
+            const inputs = row.querySelectorAll('[data-time-input]');
+
+            function sync() {
+                const off = dayOff.checked;
+                inputs.forEach(function (i) { i.disabled = off; });
+                row.classList.toggle('is-off', off);
+            }
+
+            dayOff.addEventListener('change', sync);
+            sync();
+        });
+    })();
+</script>
+{% endblock %}

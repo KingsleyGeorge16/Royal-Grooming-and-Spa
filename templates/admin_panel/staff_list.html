@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% block title %}Staff — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+<section class="neo-workspace">
+
+    <header class="neo-workspace__head">
+        <div>
+            <div class="neo-section-label">Team</div>
+            <h1>Your <em>staff.</em></h1>
+            <p class="neo-muted">Manage barbers, spa attendants and other staff.</p>
+        </div>
+        <div class="neo-workspace__actions">
+            <a href="{% url 'admin_dashboard' %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                <i class="fas fa-arrow-left"></i>
+                <span>Back to dashboard</span>
+            </a>
+            <a href="{% url 'staff_create' %}" class="neo-btn neo-btn--sm">
+                <i class="fas fa-plus"></i>
+                <span>Add staff</span>
+            </a>
+        </div>
+    </header>
+
+    {% if messages %}
+        <div class="neo-toasts-inline">
+            {% for message in messages %}
+                <div class="neo-toast neo-toast--{{ message.tags|default:'info' }}">
+                    <span class="neo-toast__dot"></span>
+                    <span>{{ message }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if staff %}
+        <div class="neo-table-wrap">
+            <table class="neo-table">
+                <thead>
+                    <tr>
+                        <th>Staff</th>
+                        <th>Role</th>
+                        <th>Job title</th>
+                        <th>Experience</th>
+                        <th>Availability</th>
+                        <th>Account</th>
+                        <th class="neo-table__actions-col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for member in staff %}
+                        <tr>
+                            <td>
+                                <div class="neo-table__profile">
+                                    {% if member.profile_photo %}
+                                        <img src="{{ member.profile_photo.url }}"
+                                             alt="{{ member.user.get_full_name }}"
+                                             class="neo-table__photo">
+                                    {% else %}
+                                        <span class="neo-avatar neo-avatar--sm">
+                                            {{ member.user.first_name|first|upper }}
+                                        </span>
+                                    {% endif %}
+                                    <div class="neo-table__profile-text">
+                                        <strong>{{ member.user.get_full_name }}</strong>
+                                        <small>{{ member.user.email }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="neo-tag neo-tag--role">
+                                    {{ member.user.get_role_display }}
+                                </span>
+                            </td>
+                            <td class="neo-table__muted">{{ member.job_title|default:"—" }}</td>
+                            <td class="neo-table__muted">{{ member.years_of_experience }} yrs</td>
+                            <td>
+                                {% if member.is_available %}
+                                    <span class="neo-badge neo-badge--on">
+                                        <span class="neo-dot neo-dot--on"></span> Available
+                                    </span>
+                                {% else %}
+                                    <span class="neo-badge neo-badge--off">
+                                        <span class="neo-dot neo-dot--off"></span> Unavailable
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if member.user.is_active %}
+                                    <span class="neo-badge neo-badge--on">Active</span>
+                                {% else %}
+                                    <span class="neo-badge neo-badge--off">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="neo-table__actions">
+                                    <a href="{% url 'staff_detail' member.id %}" class="neo-table__action">View</a>
+                                    <a href="{% url 'staff_edit' member.id %}" class="neo-table__action">Edit</a>
+                                    <a href="{% url 'staff_schedule' member.id %}" class="neo-table__action">Schedule</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="neo-panel">
+            <div class="neo-empty">
+                <div class="neo-empty__icon"><i class="fas fa-users"></i></div>
+                <h3>No staff yet</h3>
+                <p>Add your first staff member to start managing your salon team.</p>
+                <a href="{% url 'staff_create' %}" class="neo-btn neo-btn--sm" style="margin-top: 12px;">
+                    <i class="fas fa-plus"></i>
+                    <span>Add staff</span>
+                </a>
+            </div>
+        </div>
+    {% endif %}
+
+</section>
+{% endblock %}

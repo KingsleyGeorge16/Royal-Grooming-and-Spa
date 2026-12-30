@@ -1,0 +1,310 @@
+{% extends 'base.html' %}
+{% block title %}Royal Grooming & Spa — Barber & Spa{% endblock %}
+{% load static %}
+{% block content %}
+
+<!-- ========== HERO ========== -->
+<section class="neo-hero">
+    <div class="neo-container neo-hero__grid">
+        <div class="neo-hero__text">
+            <div class="neo-section-label">Est. MMXXVI · Abuja</div>
+            <h1>The quiet art<br>of looking<br>well.</h1>
+            <p>A barbering house and spa, built for men and women who value precision, calm, and craft.</p>
+
+            <div class="neo-hero__cta">
+                <a href="{% url 'book_appointment' %}" class="neo-btn">
+                    <span>Reserve a chair</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+                <a href="#services" class="neo-btn neo-btn--ghost">
+                    <span>Our services</span>
+                </a>
+            </div>
+
+            <ul class="neo-hero__meta">
+                <li><i class="fas fa-cut"></i> Master barbers</li>
+                <li><i class="fas fa-spa"></i> Licensed therapists</li>
+                <li><i class="fas fa-home"></i> Home visits</li>
+            </ul>
+        </div>
+
+        <div class="neo-hero__media">
+            <img src="{{ salon.hero_image.url }}" alt="Barber shop atmosphere">
+        </div>
+    </div>
+</section>
+
+<!-- ========== MARQUEE ========== -->
+<div class="neo-marquee" aria-hidden="true">
+    <div class="neo-marquee__track">
+        <span>Precision cuts</span><span class="neo-diamond">◆</span>
+        <span>Hot towel shave</span><span class="neo-diamond">◆</span>
+        <span>Deep tissue</span><span class="neo-diamond">◆</span>
+        <span>Facials</span><span class="neo-diamond">◆</span>
+        <span>Beard sculpting</span><span class="neo-diamond">◆</span>
+        <span>Aromatherapy</span><span class="neo-diamond">◆</span>
+        <span>Precision cuts</span><span class="neo-diamond">◆</span>
+        <span>Hot towel shave</span><span class="neo-diamond">◆</span>
+        <span>Deep tissue</span><span class="neo-diamond">◆</span>
+        <span>Facials</span><span class="neo-diamond">◆</span>
+    </div>
+</div>
+
+<!-- ========== PHILOSOPHY ========== -->
+<section class="neo-philosophy">
+    <div class="neo-container neo-philosophy__grid">
+        <div class="neo-philosophy__label">
+            <div class="neo-section-label">01 — The experience</div>
+        </div>
+        <div class="neo-philosophy__body">
+            <h2>More than a haircut. <em>It's your hour.</em></h2>
+            <p>
+                Every appointment at Royal Grooming & Spa is a ritual — unhurried, attentive, and tailored. From the first consultation to the final mirror check, we treat your time as the luxury it is.
+            </p>
+            <a href="#" class="neo-textlink">Read our story <i class="fas fa-arrow-right"></i></a>
+        </div>
+    </div>
+</section>
+
+<!-- ========== SERVICES ========== -->
+<section class="neo-section" id="services">
+    <div class="neo-container">
+        <header class="neo-section-head neo-section-head--split">
+            <div>
+                <div class="neo-section-label">02 — What we do</div>
+                <h2>Signature <em>services.</em></h2>
+            </div>
+            <a href="{% url 'services' %}" class="neo-textlink">
+                View all services <i class="fas fa-arrow-right"></i>
+            </a>
+        </header>
+
+        <div class="neo-services-grid">
+            {% for service in featured_services|slice:6 %}
+                <!-- <article class="neo-service-card {% if forloop.counter == 2 %}neo-service-card--featured{% endif %}"> -->
+                <article class="neo-service-card">
+                    <div class="neo-service-card__num">
+                        {{ forloop.counter|stringformat:"02d" }}
+                    </div>
+
+                    <div class="neo-service-icon">
+                        {% if service.category.name|lower == 'barbering' %}
+                            <i class="fas fa-cut"></i>
+                        {% elif 'spa' in service.category.name|lower or 'wellness' in service.category.name|lower %}
+                            <i class="fas fa-spa"></i>
+                        {% elif 'home' in service.category.name|lower %}
+                            <i class="fas fa-home"></i>
+                        {% else %}
+                            <i class="fas fa-scissors"></i>
+                        {% endif %}
+                    </div>
+
+                    <span class="neo-service-category">{{ service.category.name }}</span>
+
+                    <h3>{{ service.name }}</h3>
+
+                    <p>
+                        {{ service.description|default:"Professional service tailored to your needs."|truncatewords:18 }}
+                    </p>
+
+                    <div class="neo-service-card__bottom">
+                        <span class="neo-service-price">₦{{ service.price|floatformat:0 }}</span>
+                        <a href="{% url 'book_appointment' %}?service_id={{ service.id }}" class="neo-service-link">
+                            Reserve <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </article>
+            {% empty %}
+                <article class="neo-service-card neo-service-card--empty">
+                    <div class="neo-service-card__num">01</div>
+                    <div class="neo-service-icon"><i class="fas fa-hourglass-half"></i></div>
+                    <h3>Services coming soon</h3>
+                    <p>
+                        Our services are currently being updated.
+                        Please check back shortly.
+                    </p>
+                </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ========== TEAM ========== -->
+<section class="neo-section">
+    <div class="neo-container">
+        <header class="neo-section-head neo-section-head--split">
+            <div>
+                <div class="neo-section-label">03 — The people</div>
+                <h2>Meet the <em>team.</em></h2>
+            </div>
+            <p class="neo-muted">Precision, care, and years of craft.</p>
+        </header>
+
+        <div class="neo-team-grid">
+            {% for member in featured_staff %}
+                <article class="neo-team-card">
+
+                    <div class="neo-team-card__photo">
+                        {% if member.profile_photo %}
+                            <img src="{{ member.profile_photo.url }}"
+                                 alt="{{ member.user.get_full_name }}"
+                                 loading="lazy">
+                        {% else %}
+                            <span class="neo-team-card__avatar">
+                                {{ member.user.first_name|first|upper }}{{ member.user.last_name|first|upper }}
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="neo-team-card__info">
+                        <span class="neo-team-card__role">
+                            {{ member.job_title|default:member.user.get_role_display }}
+                        </span>
+
+                        <h3 class="neo-team-card__name">
+                            {{ member.user.get_full_name }}
+                        </h3>
+
+                        {% if member.specialization %}
+                            <p class="neo-team-card__specialty">
+                                {{ member.specialization }}
+                            </p>
+                        {% endif %}
+                    </div>
+
+                </article>
+            {% empty %}
+                <div class="neo-team-empty">
+                    <div class="neo-empty__icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <p>Our professional team will appear here.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ========== GALLERY ========== -->
+<section class="neo-section">
+    <div class="neo-container">
+        <header class="neo-section-head neo-section-head--split">
+            <div>
+                <div class="neo-section-label">04 — From the shop</div>
+                <h2>A look <em>inside.</em></h2>
+            </div>
+            <a href="{% url 'gallery' %}" class="neo-textlink">
+                Full gallery <i class="fas fa-arrow-right"></i>
+            </a>
+        </header>
+
+        <div class="neo-gallery-grid">
+            {% for image in featured_gallery %}
+                <a href="{% url 'gallery' %}" class="neo-gallery-item">
+                    <img src="{{ image.image.url }}"
+                         alt="{{ image.title|default:'Royal Grooming & Spa' }}"
+                         loading="lazy">
+
+                    {% if image.title %}
+                        <div class="neo-gallery-overlay">
+                            <span>{{ image.title }}</span>
+                        </div>
+                    {% endif %}
+                </a>
+            {% empty %}
+                <figure class="neo-gallery-item"><img src="{% static 'img/gala.jpg' %}" alt="gallery"></figure>
+                <figure class="neo-gallery-item"><img src="{% static 'img/gala2.png' %}" alt="gallery"></figure>
+                <figure class="neo-gallery-item"><img src="{% static 'img/gala3.png' %}" alt="gallery"></figure>
+                <figure class="neo-gallery-item"><img src="{% static 'img/gala4.png' %}" alt="gallery"></figure>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ========== FEATURED CUSTOMER REVIEWS ========== -->
+
+{% if featured_reviews %}
+<section class="neo-section neo-home-reviews" id="reviews">
+    <div class="neo-container">
+
+        <header class="neo-section-head neo-section-head--split">
+            <div>
+                <div class="neo-section-label">05 — Voices of our customers</div>
+
+                <h2>What they <em>say about us.</em></h2>
+
+                <p class="neo-muted">
+                    Real experiences from customers who have visited
+                    Royal Grooming &amp; Spa.
+                </p>
+            </div>
+
+            <a href="{% url 'community' %}" class="neo-textlink">
+                View all reviews
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </header>
+
+        <div class="neo-reviews-grid">
+            {% for review in featured_reviews %}
+                <blockquote class="neo-quote">
+                    <div class="neo-quote__icon">
+                        <i class="fas fa-quote-left"></i>
+                    </div>
+
+                    {% if review.rating %}
+                        <div class="neo-quote__stars" aria-label="{{ review.rating }} out of 5 stars">
+                            {% for star in "12345"|make_list %}
+                                {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <p>"{{ review.message }}"</p>
+
+                    <footer>
+                        <strong>{{ review.name }}</strong>
+
+                        {% if review.service %}
+                            <span class="neo-quote__service">{{ review.service.name }}</span>
+                        {% else %}
+                            <span class="neo-quote__service">Royal Grooming &amp; Spa</span>
+                        {% endif %}
+                    </footer>
+
+                    <small class="neo-quote__date">
+                        <i class="fas fa-clock"></i>
+                        {{ review.created_at|date:"M Y" }}
+                    </small>
+                </blockquote>
+            {% endfor %}
+        </div>
+
+        <div class="neo-home-reviews__actions">
+            <a href="{% url 'submit_review' %}" class="neo-btn">
+                <span>Share your experience</span>
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+    </div>
+</section>
+{% endif %}
+
+
+<!-- ========== CTA ========== -->
+<section class="neo-section">
+    <div class="neo-container">
+        <div class="neo-cta">
+            <div class="neo-section-label">Your next appointment</div>
+            <h2 class="neo-cta__headline">Make time <em>for yourself.</em></h2>
+            <p>Choose your service, your specialist, and let us handle the rest.</p>
+            <a href="{% url 'book_appointment' %}" class="neo-btn">
+                <span>Reserve a chair</span>
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,284 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Appointments — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+
+<div class="neo-appt-shell">
+    <div class="neo-appt-panel">
+
+        <!-- ===== HEADER ===== -->
+        <header class="neo-appt-header">
+            <div>
+                <h1>Appointment Management</h1>
+                <p>View and monitor all appointments booked at Royal Grooming & Spa.</p>
+            </div>
+            <a href="{% url 'admin_dashboard' %}" class="neo-appt-back">
+                <i class="fas fa-arrow-left"></i>
+                Back to Dashboard
+            </a>
+        </header>
+
+
+        <!-- ===== STATISTICS ===== -->
+        <div class="neo-appt-section">
+            <div class="neo-appt-section-label">Overview</div>
+            <div class="neo-appt-stats">
+
+                <div class="neo-appt-stat">
+                    <div class="neo-appt-stat__top">
+                        <span class="neo-appt-stat__label">Total</span>
+                        <span class="neo-appt-stat__icon"><i class="fas fa-calendar-alt"></i></span>
+                    </div>
+                    <div class="neo-appt-stat__value">{{ total_appointments }}</div>
+                    <div class="neo-appt-stat__note">All appointments</div>
+                </div>
+
+                <div class="neo-appt-stat">
+                    <div class="neo-appt-stat__top">
+                        <span class="neo-appt-stat__label">Pending</span>
+                        <span class="neo-appt-stat__icon"><i class="fas fa-clock"></i></span>
+                    </div>
+                    <div class="neo-appt-stat__value">{{ pending_count }}</div>
+                    <div class="neo-appt-stat__note">Awaiting confirmation</div>
+                </div>
+
+                <div class="neo-appt-stat">
+                    <div class="neo-appt-stat__top">
+                        <span class="neo-appt-stat__label">Confirmed</span>
+                        <span class="neo-appt-stat__icon"><i class="fas fa-check-circle"></i></span>
+                    </div>
+                    <div class="neo-appt-stat__value">{{ confirmed_count }}</div>
+                    <div class="neo-appt-stat__note">Upcoming</div>
+                </div>
+
+                <div class="neo-appt-stat">
+                    <div class="neo-appt-stat__top">
+                        <span class="neo-appt-stat__label">Completed</span>
+                        <span class="neo-appt-stat__icon"><i class="fas fa-check-double"></i></span>
+                    </div>
+                    <div class="neo-appt-stat__value">{{ completed_count }}</div>
+                    <div class="neo-appt-stat__note">Past appointments</div>
+                </div>
+
+                <div class="neo-appt-stat">
+                    <div class="neo-appt-stat__top">
+                        <span class="neo-appt-stat__label">Cancelled</span>
+                        <span class="neo-appt-stat__icon"><i class="fas fa-times-circle"></i></span>
+                    </div>
+                    <div class="neo-appt-stat__value">{{ cancelled_count }}</div>
+                    <div class="neo-appt-stat__note">Cancelled bookings</div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="neo-filter-panel">
+
+            <div class="neo-filter-panel__head">
+                <div>
+                    <h2>Search & Filter Appointments</h2>
+                    <p>Narrow down the appointment list by customer, status, payment or date range.</p>
+                </div>
+                <span class="neo-filter-panel__badge">
+                    <i class="fas fa-sliders-h" style="margin-right: 6px; font-size: 0.7rem;"></i>
+                    Filters
+                </span>
+            </div>
+
+            <form method="GET" class="neo-filter-body">
+
+                <div class="neo-filter-grid">
+
+                    <!-- Search -->
+                    <div class="neo-filter-field">
+                        <label for="search">Search</label>
+                        <input
+                            type="text"
+                            id="search"
+                            name="q"
+                            value="{{ search_query }}"
+                            placeholder="Customer, phone, email, service or staff..."
+                        >
+                    </div>
+
+                    <!-- Appointment Status -->
+                    <div class="neo-filter-field">
+                        <label for="status">Appointment Status</label>
+                        <select name="status" id="status">
+                            <option value="">All Appointment Statuses</option>
+                            {% for value, label in status_choices %}
+                                <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Payment Status -->
+                    <div class="neo-filter-field">
+                        <label for="payment_status">Payment Status</label>
+                        <select name="payment_status" id="payment_status">
+                            <option value="">All Payment Statuses</option>
+                            {% for value, label in payment_status_choices %}
+                                <option value="{{ value }}" {% if selected_payment_status == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Location -->
+                    <div class="neo-filter-field">
+                        <label for="location">Appointment Location</label>
+                        <select name="location" id="location">
+                            <option value="">All Locations</option>
+                            {% for value, label in location_choices %}
+                                <option value="{{ value }}" {% if selected_location == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Start Date -->
+                    <div class="neo-filter-field">
+                        <label for="date_from">From Date</label>
+                        <input
+                            type="date"
+                            id="date_from"
+                            name="date_from"
+                            value="{{ date_from }}"
+                        >
+                    </div>
+
+                    <!-- End Date -->
+                    <div class="neo-filter-field">
+                        <label for="date_to">To Date</label>
+                        <input
+                            type="date"
+                            id="date_to"
+                            name="date_to"
+                            value="{{ date_to }}"
+                        >
+                    </div>
+
+                </div>
+
+                <div class="neo-filter-actions">
+                    <button type="submit" class="neo-filter-btn neo-filter-btn--primary">
+                        <i class="fas fa-search"></i>
+                        Search Appointments
+                    </button>
+
+                    <a href="{% url 'appointment_list' %}" class="neo-filter-btn neo-filter-btn--ghost">
+                        <i class="fas fa-times"></i>
+                        Clear Filters
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <!-- ===== TABLE ===== -->
+        <div class="neo-appt-section">
+
+            <div class="neo-appt-table-head">
+                <h2>All Appointments</h2>
+                <span>
+                    Showing {{ filtered_count }} of {{ total_appointments }} appointments
+                </span>
+            </div>
+
+            {% if appointments %}
+
+                <div class="neo-appt-table-wrap">
+                    <table class="neo-appt-table">
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>Service</th>
+                                <th>Staff</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Location</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                                <th>Payment</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for appointment in appointments %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'appointment_detail' appointment.id %}"
+                                           class="neo-appointment-link">
+                                            <strong>{{ appointment.customer_name }}</strong>
+                                            <i class="fas fa-arrow-up-right-from-square"></i>
+                                        </a>
+                                    
+                                        {% if appointment.customer_phone %}
+                                            <small>{{ appointment.customer_phone }}</small>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>{{ appointment.service.name }}</td>
+
+                                    <td>
+                                        {% if appointment.staff %}
+                                            <span class="neo-appt-staff">
+                                                {{ appointment.staff.user.get_full_name|default:appointment.staff.user.username }}
+                                            </span>
+                                        {% else %}
+                                            <span class="neo-appt-staff neo-appt-staff--unassigned">Unassigned</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>{{ appointment.appointment_date|date:"d M Y" }}</td>
+
+                                    <td>{{ appointment.start_time|time:"h:i A" }}</td>
+
+                                    <td>{{ appointment.get_location_display }}</td>
+
+                                    <td>
+                                        <span class="neo-appt-price">₦{{ appointment.price|floatformat:2 }}</span>
+                                    </td>
+
+                                    <td>
+                                        <span class="neo-appt-status neo-appt-status--{{ appointment.status|lower }}">
+                                            {{ appointment.get_status_display }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="neo-appt-status neo-appt-status--{{ appointment.payment_status|lower }}">
+                                            {{ appointment.get_payment_status_display }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+            {% else %}
+
+                <div class="neo-appt-empty">
+                    <div class="neo-appt-empty__icon">
+                        <i class="fas fa-calendar-times"></i>
+                    </div>
+                    <h3>No Appointments Yet</h3>
+                    <p>Appointments booked by customers will appear here.</p>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

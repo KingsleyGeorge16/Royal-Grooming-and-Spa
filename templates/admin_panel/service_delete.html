@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Delete Service — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+<section class="neo-workspace neo-workspace--narrow">
+
+    <a href="{% url 'service_detail' service.id %}" class="neo-back">
+        <i class="fas fa-arrow-left"></i> Back to service
+    </a>
+
+    <div class="neo-confirm neo-confirm--danger">
+        <div class="neo-confirm__icon"><i class="fas fa-xmark"></i></div>
+
+        <div class="neo-confirm__body">
+            <div class="neo-section-label">Permanent action</div>
+
+            {% if appointment_count > 0 %}
+                <h1>Cannot delete <em>{{ service.name }}.</em></h1>
+
+                <p class="neo-muted">
+                    This service cannot be permanently deleted because it has existing appointment records.
+                </p>
+
+                <div class="neo-confirm__panel">
+                    <div class="neo-section-label">Conflict detected</div>
+                    <p class="neo-confirm__count">
+                        <strong>{{ appointment_count }}</strong>
+                        appointment record{{ appointment_count|pluralize }} found
+                    </p>
+                    <p class="neo-muted">
+                        Deactivate the service instead so the appointment history remains intact.
+                    </p>
+                </div>
+
+                <div class="neo-confirm__actions">
+                    <a href="{% url 'service_detail' service.id %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                        <span>Go back</span>
+                    </a>
+                    <a href="{% url 'service_deactivate' service.id %}" class="neo-btn neo-btn--warn">
+                        <i class="fas fa-ban"></i>
+                        <span>Deactivate instead</span>
+                    </a>
+                </div>
+            {% else %}
+                <h1>Delete <em>{{ service.name }}?</em></h1>
+
+                <p class="neo-muted">
+                    This service has no appointment history and can be permanently deleted.
+                </p>
+
+                <div class="neo-confirm__panel">
+                    <div class="neo-section-label">What will be deleted</div>
+                    <ul class="neo-confirm__list">
+                        <li>The service will be deleted</li>
+                        <li>Its service image will no longer be referenced</li>
+                        <li class="neo-confirm__list-item--warning">This action cannot be reversed</li>
+                    </ul>
+                </div>
+
+                <form method="POST" class="neo-confirm__actions">
+                    {% csrf_token %}
+                    <a href="{% url 'service_detail' service.id %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                        <span>Cancel</span>
+                    </a>
+                    <button type="submit" class="neo-btn neo-btn--danger">
+                        <i class="fas fa-trash"></i>
+                        <span>Permanently delete</span>
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+</section>
+{% endblock %}

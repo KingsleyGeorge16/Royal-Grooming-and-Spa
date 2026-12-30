@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Services — {% if salon %}{{ salon.name }}{% else %}Royal Grooming & Spa{% endif %}{% endblock %}
+
+{% block content %}
+
+<!-- ========== HERO ========== -->
+<!-- <section class="neo-hero neo-hero--compact">
+    <div class="neo-container">
+        <div class="neo-section-label">Our services</div>
+
+        <h1>Care, craft <br>and <em>confidence.</em></h1>
+
+        <p>
+            {% if salon and salon.description %}
+                Discover professional services at {{ salon.name }}.
+            {% else %}
+                Explore our professional barbering, grooming and spa services.
+            {% endif %}
+        </p>
+
+        <div class="neo-hero__cta">
+            <a href="{% url 'book_appointment' %}" class="neo-btn">
+                <span>Book an appointment</span>
+                <i class="fas fa-arrow-right"></i>
+            </a>
+            <a href="#menu" class="neo-btn neo-btn--ghost">
+                <span>Browse the menu</span>
+            </a>
+        </div>
+    </div>
+</section> -->
+
+<section class="neo-hero">
+    <div class="neo-container neo-hero__grid">
+        <div class="neo-hero__text">
+            <div class="neo-section-label">Our services</div>
+            <h1>Care, craft <br>and <em>confidence.</h1>
+            <p>
+                {% if salon and salon.description %}
+                    Discover professional services at {{ salon.name }}.
+                {% else %}
+                    Explore our professional barbering, grooming and spa services.
+                {% endif %}
+            </p>
+
+            <div class="neo-hero__cta">
+                <a href="{% url 'book_appointment' %}" class="neo-btn">
+                    <span>Reserve a chair</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+                <a href="#menu" class="neo-btn neo-btn--ghost">
+                    <span>Browse the menu</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="neo-hero__media">
+            <img src="{% static 'img/gala2.png' %}" alt="Barber shop atmosphere">
+        </div>
+    </div>
+</section>
+
+<!-- ========== SERVICES MENU ========== -->
+<section class="neo-section" id="menu">
+    <div class="neo-container">
+
+        {% for category in categories %}
+            <div class="neo-service-category-group">
+
+                <header class="neo-section-head neo-section-head--split">
+                    <div>
+                        <div class="neo-section-label">
+                            {{ forloop.counter|stringformat:"02d" }} — Category
+                        </div>
+                        <h2>{{ category.name }}</h2>
+                        <!-- {% if category.description %}
+                            <p class="neo-muted" style="margin-top: 8px; max-width: 640px;">
+                                {{ category.description }}
+                            </p>
+                        {% endif %} -->
+                    </div>
+
+                    <span class="neo-pill">
+                        {% with count=0 %}
+                            {% for service in services %}
+                                {% if service.category_id == category.id %}
+                                    {% with count=count|add:1 %}{% endwith %}
+                                {% endif %}
+                            {% endfor %}
+                        {% endwith %}
+                        {{ category.services.count }} service{{ category.services.count|pluralize }}
+                    </span>
+                </header>
+
+                <div class="neo-services-grid">
+                    {% for service in services %}
+                        {% if service.category_id == category.id %}
+                            <article class="neo-service-card neo-service-card--media">
+
+                                {% if service.image %}
+                                    <div class="neo-service-card__image">
+                                        <img src="{{ service.image.url }}"
+                                             alt="{{ service.name }}"
+                                             loading="lazy">
+                                    </div>
+                                {% else %}
+                                    <div class="neo-service-card__image neo-service-card__image--placeholder">
+                                        <span>{{ service.name|first|upper }}</span>
+                                    </div>
+                                {% endif %}
+
+                                <div class="neo-service-card__body">
+                                    <h3>{{ service.name }}</h3>
+
+                                    {% if service.description %}
+                                        <p>{{ service.description|truncatewords:22 }}</p>
+                                    {% endif %}
+
+                                    <div class="neo-service-card__meta">
+                                        <span class="neo-duration">
+                                            <i class="fas fa-clock"></i>
+                                            {{ service.duration_minutes }} min
+                                        </span>
+
+                                        <span class="neo-service-price">
+                                            ₦{{ service.price|floatformat:0 }}
+                                        </span>
+                                    </div>
+
+                                    <div class="neo-service-card__actions">
+                                        <a href="{% url 'book_appointment' %}?service_id={{ service.id }}" class="neo-btn neo-btn--sm">
+                                            <span>Book this service</span>
+                                            <i class="fas fa-arrow-right"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </article>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+
+        {% empty %}
+            <div class="neo-panel">
+                <div class="neo-empty">
+                    <div class="neo-empty__icon">
+                        <i class="fas fa-scissors"></i>
+                    </div>
+                    <h3>Our services are being updated</h3>
+                    <p>Please check back soon or contact us for more information.</p>
+                    <a href="{% url 'book_appointment' %}" class="neo-btn neo-btn--sm" style="margin-top: 12px;">
+                        <i class="fas fa-calendar-check"></i>
+                        <span>Book an appointment</span>
+                    </a>
+                </div>
+            </div>
+        {% endfor %}
+
+    </div>
+</section>
+
+{% endblock %}

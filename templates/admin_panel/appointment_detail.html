@@ -1,0 +1,524 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Appointment Details — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+
+
+<div class="neo-ad-shell">
+    <div class="neo-ad-panel">
+
+        <!-- ===== HEADER ===== -->
+        <header class="neo-ad-header">
+            <div>
+                <h1>Appointment Details</h1>
+                <p>Complete information about this customer appointment.</p>
+            </div>
+            <a href="{% url 'appointment_list' %}" class="neo-ad-back">
+                <i class="fas fa-arrow-left"></i>
+                Back to Appointments
+            </a>
+        </header>
+
+        <!-- ===== OVERVIEW ===== -->
+        <div class="neo-ad-section">
+            <div class="neo-ad-hero">
+                <div class="neo-ad-hero__left">
+                    <h2>{{ appointment.customer_name }}</h2>
+                    <p>Appointment #{{ appointment.id }}</p>
+                </div>
+                <div class="neo-ad-hero__right">
+                    <span class="neo-ad-status neo-ad-status--{{ appointment.status|lower }}">
+                        {{ appointment.get_status_display }}
+                    </span>
+                    <span class="neo-ad-status neo-ad-status--{{ appointment.payment_status|lower }}">
+                        {{ appointment.get_payment_status_display }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="neo-ad-overview">
+                <div class="neo-ad-overview-card">
+                    <span class="neo-ad-overview-card__label">Appointment Date</span>
+                    <div class="neo-ad-overview-card__value">
+                        {{ appointment.appointment_date|date:"l, d F Y" }}
+                    </div>
+                </div>
+
+                <div class="neo-ad-overview-card">
+                    <span class="neo-ad-overview-card__label">Start Time</span>
+                    <div class="neo-ad-overview-card__value">
+                        {{ appointment.start_time|time:"h:i A" }}
+                    </div>
+                </div>
+
+                <div class="neo-ad-overview-card">
+                    <span class="neo-ad-overview-card__label">End Time</span>
+                    <div class="neo-ad-overview-card__value">
+                        {% if appointment.end_time %}
+                            {{ appointment.end_time|time:"h:i A" }}
+                        {% else %}
+                            <span class="neo-ad-item__value--muted">Not specified</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="neo-ad-overview-card">
+                    <span class="neo-ad-overview-card__label">Location</span>
+                    <div class="neo-ad-overview-card__value">
+                        {{ appointment.get_location_display }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== CUSTOMER INFORMATION ===== -->
+        <div class="neo-ad-section">
+            <div class="neo-ad-section-label">Customer Information</div>
+
+            <div class="neo-ad-grid">
+                <div class="neo-ad-item">
+                    <span class="neo-ad-item__label">Full Name</span>
+                    <span class="neo-ad-item__value">{{ appointment.customer_name }}</span>
+                </div>
+
+                <div class="neo-ad-item">
+                    <span class="neo-ad-item__label">Email Address</span>
+                    <span class="neo-ad-item__value">
+                        {% if appointment.customer_email %}
+                            <a href="mailto:{{ appointment.customer_email }}">{{ appointment.customer_email }}</a>
+                        {% else %}
+                            <span class="neo-ad-item__value--muted">Not provided</span>
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="neo-ad-item">
+                    <span class="neo-ad-item__label">Phone Number</span>
+                    <span class="neo-ad-item__value">
+                        {% if appointment.customer_phone %}
+                            <a href="tel:{{ appointment.customer_phone }}">{{ appointment.customer_phone }}</a>
+                        {% else %}
+                            <span class="neo-ad-item__value--muted">Not provided</span>
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SERVICE INFORMATION ===== -->
+        <div class="neo-ad-section">
+            <div class="neo-ad-section-label">Service Information</div>
+
+            <div class="neo-ad-grid">
+                <div class="neo-ad-item">
+                    <span class="neo-ad-item__label">Service</span>
+                    <span class="neo-ad-item__value">{{ appointment.service.name }}</span>
+                </div>
+
+                <div class="neo-ad-item">
+                    <span class="neo-ad-item__label">Assigned Staff</span>
+                    <span class="neo-ad-item__value">
+                        {% if appointment.staff %}
+                            {{ appointment.staff.user.get_full_name|default:appointment.staff.user.username }}
+                        {% else %}
+                            <span class="neo-ad-item__value--muted">Unassigned</span>
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="neo-ad-item">
+                    <span class="neo-ad-item__label">Appointment Price</span>
+                    <span class="neo-ad-item__value neo-ad-item__value--accent">
+                        ₦{{ appointment.price|floatformat:2 }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== LOCATION INFORMATION ===== -->
+        <div class="neo-ad-section">
+            <div class="neo-ad-section-label">Location Information</div>
+
+            {% if appointment.location == 'HOME_SERVICE' %}
+                <div class="neo-ad-location">
+                    <div class="neo-ad-item">
+                        <span class="neo-ad-item__label">Appointment Type</span>
+                        <span class="neo-ad-item__value">{{ appointment.get_location_display }}</span>
+                    </div>
+
+                    <div class="neo-ad-item">
+                        <span class="neo-ad-item__label">Service Location</span>
+                        <span class="neo-ad-item__value">Home Service</span>
+                    </div>
+
+                    <div class="neo-ad-item neo-ad-item--full">
+                        <span class="neo-ad-item__label">Home Address</span>
+                        <span class="neo-ad-item__value">
+                            {{ appointment.home_address|default:"Not provided" }}
+                        </span>
+                    </div>
+
+                    <div class="neo-ad-item neo-ad-item--full">
+                        <span class="neo-ad-item__label">Additional Directions</span>
+                        <span class="neo-ad-item__value">
+                            {{ appointment.additional_directions|default:"No additional directions" }}
+                        </span>
+                    </div>
+                </div>
+            {% else %}
+                <div class="neo-ad-location">
+                    <div class="neo-ad-item">
+                        <span class="neo-ad-item__label">Appointment Type</span>
+                        <span class="neo-ad-item__value">{{ appointment.get_location_display }}</span>
+                    </div>
+
+                    <div class="neo-ad-item">
+                        <span class="neo-ad-item__label">Service Location</span>
+                        <span class="neo-ad-item__value">Royal Grooming &amp; Spa</span>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- ===== PAYMENT INFORMATION ===== -->
+        <div class="neo-ad-section">
+            <div class="neo-ad-section-label">Payment Information</div>
+
+            <div class="neo-ad-grid">
+                <div class="neo-ad-item">
+                    <span class="neo-ad-item__label">Payment Status</span>
+                    <span class="neo-ad-item__value">
+                        <span class="neo-ad-status neo-ad-status--{{ appointment.payment_status|lower }}" style="display: inline-flex;">
+                            {{ appointment.get_payment_status_display }}
+                        </span>
+                    </span>
+                </div>
+
+                <div class="neo-ad-item">
+                    <span class="neo-ad-item__label">Payment Method</span>
+                    <span class="neo-ad-item__value">{{ appointment.get_payment_method_display }}</span>
+                </div>
+
+                <div class="neo-ad-item">
+                    <span class="neo-ad-item__label">Appointment Amount</span>
+                    <span class="neo-ad-item__value neo-ad-item__value--accent">
+                        ₦{{ appointment.price|floatformat:2 }}
+                    </span>
+                </div>
+
+                {% if payment %}
+                    <div class="neo-ad-item">
+                        <span class="neo-ad-item__label">Transaction Reference</span>
+                        <span class="neo-ad-item__value">
+                            {{ payment.transaction_reference|default:"Not available" }}
+                        </span>
+                    </div>
+
+                    <div class="neo-ad-item">
+                        <span class="neo-ad-item__label">Payment Record Created</span>
+                        <span class="neo-ad-item__value">{{ payment.created_at|date:"d M Y, h:i A" }}</span>
+                    </div>
+
+                    <div class="neo-ad-item">
+                        <span class="neo-ad-item__label">Payment Date</span>
+                        <span class="neo-ad-item__value">
+                            {% if payment.paid_at %}
+                                {{ payment.paid_at|date:"d M Y, h:i A" }}
+                            {% else %}
+                                <span class="neo-ad-item__value--muted">Not paid</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                {% else %}
+                    <div class="neo-ad-item neo-ad-item--full">
+                        <span class="neo-ad-item__label">Payment Record</span>
+                        <span class="neo-ad-item__value neo-ad-item__value--muted">
+                            No payment record found for this appointment.
+                        </span>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- ===== NOTES ===== -->
+        <div class="neo-ad-section">
+            <div class="neo-ad-section-label">Appointment Notes</div>
+
+            <div class="neo-ad-notes">
+                {% if appointment.notes %}
+                    <p>{{ appointment.notes|linebreaksbr }}</p>
+                {% else %}
+                    <p class="neo-ad-notes--empty">No appointment notes provided.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- ===== BOOKING TIMESTAMPS ===== -->
+        <div class="neo-ad-section">
+            <div class="neo-ad-section-label">Booking Information</div>
+
+            <div class="neo-ad-grid">
+                <div class="neo-ad-item">
+                    <span class="neo-ad-item__label">Booking Created</span>
+                    <span class="neo-ad-item__value">{{ appointment.created_at|date:"d M Y, h:i A" }}</span>
+                </div>
+
+                <div class="neo-ad-item">
+                    <span class="neo-ad-item__label">Last Updated</span>
+                    <span class="neo-ad-item__value">{{ appointment.updated_at|date:"d M Y, h:i A" }}</span>
+                </div>
+
+                <div class="neo-ad-item">
+                    <span class="neo-ad-item__label">Completed At</span>
+                    <span class="neo-ad-item__value">
+                        {% if appointment.completed_at %}
+                            {{ appointment.completed_at|date:"d M Y, h:i A" }}
+                        {% else %}
+                            <span class="neo-ad-item__value--muted">Not completed</span>
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- ===== APPOINTMENT ACTIONS PANEL ===== -->
+<div class="neo-aa-panel">
+
+    <!-- ===== UPDATE APPOINTMENT STATUS ===== -->
+    <div class="neo-aa-head">
+        <h2>Appointment Actions</h2>
+    </div>
+
+    <div class="neo-aa-body">
+        {% if available_status_choices %}
+            <form
+                method="POST"
+                action="{% url 'appointment_action' appointment.id %}"
+                class="neo-aa-form"
+            >
+                {% csrf_token %}
+
+                <input type="hidden" name="action" value="update_status">
+
+                <div class="neo-aa-field">
+                    <label for="new_status">Update Appointment Status</label>
+
+                    <select name="status" id="new_status" required>
+                        <option value="">Select New Status</option>
+
+                        {% for value, label in available_status_choices %}
+                            <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit" class="neo-aa-btn">
+                    <i class="fas fa-check"></i>
+                    Update Status
+                </button>
+            </form>
+        {% else %}
+            <p class="neo-aa-note">
+                This appointment is closed. No further status changes are available.
+            </p>
+        {% endif %}
+    </div>
+
+    <hr class="neo-aa-divider">
+
+    <!-- ===== UPDATE PAYMENT STATUS ===== -->
+    <div class="neo-aa-head">
+        <h2>Update Payment Status</h2>
+    </div>
+
+    <div class="neo-aa-body">
+
+        <div class="neo-aa-current">
+            <small>Current Payment Status</small>
+            <span class="neo-aa-payment-badge neo-aa-payment-badge--{{ appointment.payment_status|lower }}">
+                {{ appointment.get_payment_status_display }}
+            </span>
+        </div>
+
+        <form method="POST"
+              action="{% url 'appointment_action' appointment.id %}"
+              class="neo-aa-form">
+            {% csrf_token %}
+
+            <input type="hidden" name="action" value="update_payment_status">
+
+            <div class="neo-aa-field">
+                <label for="payment_status">Select Payment Status</label>
+
+                <select name="payment_status" id="payment_status" required>
+                    <option value="">Select Payment Status</option>
+
+                    {% for value, label in payment_status_choices %}
+                        <option value="{{ value }}"
+                            {% if appointment.payment_status == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit" class="neo-aa-btn">
+                <i class="fas fa-credit-card"></i>
+                Update Payment Status
+            </button>
+        </form>
+
+    </div>
+
+    <!-- ===== RESCHEDULE APPOINTMENT ===== -->
+    {% if appointment.status == 'PENDING' or appointment.status == 'CONFIRMED' %}
+
+        <hr class="neo-aa-divider">
+
+        <div class="neo-aa-head">
+            <h2>Reschedule Appointment</h2>
+        </div>
+
+        <div class="neo-aa-body">
+
+            <p class="neo-aa-hint">
+                Change the appointment date, time or assigned staff member.
+                Staff availability and scheduling conflicts will be checked
+                before the changes are saved.
+            </p>
+
+            <form method="POST"
+                  action="{% url 'appointment_action' appointment.id %}"
+                  class="neo-aa-form">
+
+                {% csrf_token %}
+
+                <input type="hidden" name="action" value="reschedule_appointment">
+
+                <div class="neo-aa-field">
+                    <label for="appointment_date">New Appointment Date</label>
+
+                    <input
+                        type="date"
+                        name="appointment_date"
+                        id="appointment_date"
+                        value="{{ appointment.appointment_date|date:'Y-m-d' }}"
+                        required
+                    >
+                </div>
+
+                <div class="neo-aa-field">
+                    <label for="start_time">New Appointment Time</label>
+
+                    <input
+                        type="time"
+                        name="start_time"
+                        id="start_time"
+                        value="{{ appointment.start_time|time:'H:i' }}"
+                        required
+                    >
+                </div>
+
+                <div class="neo-aa-field">
+                    <label for="reschedule_staff">Assign Staff Member</label>
+
+                    <select name="staff_id" id="reschedule_staff" required>
+                        <option value="">Select Staff Member</option>
+
+                        {% for staff_member in reschedule_staff_options %}
+                            <option
+                                value="{{ staff_member.id }}"
+                                {% if appointment.staff_id == staff_member.id %}selected{% endif %}
+                            >
+                                {{ staff_member.user.get_full_name|default:staff_member.user.username }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit" class="neo-aa-btn">
+                    <i class="fas fa-calendar-alt"></i>
+                    Reschedule Appointment
+                </button>
+
+            </form>
+
+        </div>
+
+    {% endif %}
+
+    <!-- ===== REASSIGN STAFF ===== -->
+    {% if appointment.status != 'COMPLETED' and appointment.status != 'CANCELLED' and appointment.status != 'NO_SHOW' %}
+
+        <hr class="neo-aa-divider">
+
+        <div class="neo-aa-head">
+            <h2>Reassign Staff Member</h2>
+        </div>
+
+        <div class="neo-aa-body">
+
+            <div class="neo-aa-current">
+                <small>Currently Assigned To</small>
+
+                {% if appointment.staff %}
+                    <strong>
+                        {{ appointment.staff.user.get_full_name|default:appointment.staff.user.username }}
+                    </strong>
+                {% else %}
+                    <strong class="neo-aa-current--empty">Unassigned</strong>
+                {% endif %}
+            </div>
+
+            {% if staff_options %}
+
+                <form
+                    method="POST"
+                    action="{% url 'appointment_action' appointment.id %}"
+                    class="neo-aa-form"
+                >
+                    {% csrf_token %}
+
+                    <input type="hidden" name="action" value="reassign_staff">
+
+                    <div class="neo-aa-field">
+                        <label for="staff_id">Select New Staff Member</label>
+
+                        <select name="staff_id" id="staff_id" required>
+                            <option value="">Choose Staff Member</option>
+
+                            {% for staff_member in staff_options %}
+                                <option value="{{ staff_member.id }}">
+                                    {{ staff_member.user.get_full_name|default:staff_member.user.username }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <button type="submit" class="neo-aa-btn">
+                        <i class="fas fa-user-check"></i>
+                        Reassign Appointment
+                    </button>
+                </form>
+
+            {% else %}
+
+                <p class="neo-aa-note">
+                    No active and available staff members were found.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

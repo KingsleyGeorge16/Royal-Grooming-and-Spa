@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Write a Review — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+
+<!-- ========== HERO ========== -->
+<!-- <section class="neo-hero neo-hero--compact">
+    <div class="neo-container">
+        <div class="neo-section-label">Share your experience</div>
+
+        <h1>Write a <em>review.</em></h1>
+
+        <p>
+            Your feedback helps us improve and helps other customers
+            discover the Royal Grooming & Spa experience.
+        </p>
+    </div>
+</section> -->
+
+
+<!-- ========== FORM ========== -->
+<section class="neo-section">
+    <div class="neo-container">
+        <div class="neo-panel" style="max-width: 780px; margin: 0 auto;">
+
+            <header class="neo-form__head">
+                <div class="neo-section-label">Customer feedback</div>
+                <h2 class="neo-h3">Tell us what you <em>think.</em></h2>
+                <p class="neo-muted" style="margin-top: 8px; font-size: 0.9rem;">
+                    All reviews are checked by our team before they appear publicly.
+                </p>
+            </header>
+
+            {% if messages %}
+                <div class="neo-toasts-inline" style="margin-bottom: 24px;">
+                    {% for message in messages %}
+                        <div class="neo-toast neo-toast--{% if 'success' in message.tags %}success{% else %}error{% endif %}">
+                            <span class="neo-toast__dot"></span>
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="POST" class="neo-form" id="reviewForm">
+                {% csrf_token %}
+
+                <div class="neo-form__grid">
+                    <div class="neo-field">
+                        <label for="name">Your name</label>
+                        <input type="text"
+                               id="name"
+                               name="name"
+                               class="neo-input"
+                               maxlength="150"
+                               value="{{ form_data.name|default:'' }}"
+                               placeholder="Enter your name"
+                               required>
+                    </div>
+
+                    <div class="neo-field">
+                        <label for="email">Email address</label>
+                        <input type="email"
+                               id="email"
+                               name="email"
+                               class="neo-input"
+                               value="{{ form_data.email|default:'' }}"
+                               placeholder="Enter your email"
+                               required>
+                        <small class="neo-hint">
+                            <i class="fas fa-lock"></i>
+                            Your email will not be displayed publicly.
+                        </small>
+                    </div>
+
+                    <div class="neo-field">
+                        <label for="service">Which service did you receive?</label>
+                        <select id="service" name="service" class="neo-input">
+                            <option value="">Select a service (optional)</option>
+                            {% for service in services %}
+                                <option value="{{ service.id }}"
+                                    {% if form_data.service == service.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ service.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="neo-field">
+                        <label for="rating">Your rating</label>
+                        <select id="rating" name="rating" class="neo-input" required>
+                            <option value="">Choose your rating</option>
+                            <option value="5" {% if form_data.rating == "5" %}selected{% endif %}>★★★★★ — Excellent</option>
+                            <option value="4" {% if form_data.rating == "4" %}selected{% endif %}>★★★★☆ — Very good</option>
+                            <option value="3" {% if form_data.rating == "3" %}selected{% endif %}>★★★☆☆ — Good</option>
+                            <option value="2" {% if form_data.rating == "2" %}selected{% endif %}>★★☆☆☆ — Fair</option>
+                            <option value="1" {% if form_data.rating == "1" %}selected{% endif %}>★☆☆☆☆ — Poor</option>
+                        </select>
+                    </div>
+
+                    <div class="neo-field neo-field--full">
+                        <label for="message">Your review</label>
+                        <textarea id="message"
+                                  name="message"
+                                  class="neo-input"
+                                  rows="6"
+                                  placeholder="Tell us about your experience..."
+                                  required>{{ form_data.message|default:'' }}</textarea>
+                    </div>
+                </div>
+
+                <div class="neo-review-notice">
+                    <i class="fas fa-circle-info"></i>
+                    <span>
+                        Your review will be submitted for approval before
+                        appearing on our website.
+                    </span>
+                </div>
+
+                <div class="neo-form__submit">
+                    <a href="{% url 'community' %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                        <span>Cancel</span>
+                    </a>
+                    <button type="submit" class="neo-btn" id="reviewSubmit">
+                        <span>Submit review</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        const form = document.getElementById('reviewForm');
+        const submitBtn = document.getElementById('reviewSubmit');
+        if (!form || !submitBtn) return;
+
+        form.addEventListener('submit', function (event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                form.reportValidity();
+                return;
+            }
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span>Submitting...</span> <i class="fas fa-spinner fa-spin"></i>';
+        });
+    })();
+</script>
+{% endblock %}

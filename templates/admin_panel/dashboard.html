@@ -1,0 +1,586 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+<section class="neo-workspace">
+
+    <!-- ===== Header ===== -->
+    <header class="neo-workspace__head">
+        <div>
+            <div class="neo-section-label">Owner console</div>
+            <h1>Salon <em>dashboard.</em></h1>
+            <p class="neo-muted">
+                Welcome back, {{ request.user.get_full_name }}. Here's the pulse of your studio.
+            </p>
+        </div>
+
+        <div class="neo-workspace__actions">
+            <a href="{% url 'staff_list' %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                <span>Manage staff</span>
+            </a>
+            <a href="{% url 'staff_create' %}" class="neo-btn neo-btn--sm">
+                <span>+ Add staff</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- ===== Headline stats ===== -->
+    <section class="neo-stats">
+        <div class="neo-stat neo-stat--accent">
+            <span class="neo-stat__k">Total staff</span>
+            <strong class="neo-stat__v">{{ total_staff }}</strong>
+            <span class="neo-stat__l">team members</span>
+        </div>
+
+        <div class="neo-stat">
+            <span class="neo-stat__k">Barbers</span>
+            <strong class="neo-stat__v">{{ total_barbers }}</strong>
+            <span class="neo-stat__l">on the floor</span>
+        </div>
+
+        <div class="neo-stat">
+            <span class="neo-stat__k">Spa attendants</span>
+            <strong class="neo-stat__v">{{ total_spa_attendants }}</strong>
+            <span class="neo-stat__l">wellness team</span>
+        </div>
+
+        <div class="neo-stat">
+            <span class="neo-stat__k">Services</span>
+            <strong class="neo-stat__v">{{ total_services }}</strong>
+            <span class="neo-stat__l">on offer</span>
+        </div>
+
+        <div class="neo-stat">
+            <span class="neo-stat__k">Customer reviews</span>
+            <strong class="neo-stat__v">{{ total_reviews }}</strong>
+            <span class="neo-stat__l">total submissions</span>
+        </div>
+        
+        <div class="neo-stat {% if pending_reviews_count %}neo-stat--accent{% endif %}">
+            <span class="neo-stat__k">Pending reviews</span>
+            <strong class="neo-stat__v">{{ pending_reviews_count }}</strong>
+            <span class="neo-stat__l">awaiting your approval</span>
+        </div>
+        
+        <div class="neo-stat">
+            <span class="neo-stat__k">Approved reviews</span>
+            <strong class="neo-stat__v">{{ approved_reviews_count }}</strong>
+            <span class="neo-stat__l">published feedback</span>
+        </div>
+        
+        <div class="neo-stat">
+            <span class="neo-stat__k">Featured reviews</span>
+            <strong class="neo-stat__v">{{ featured_reviews_count }}</strong>
+            <span class="neo-stat__l">homepage testimonials</span>
+        </div>
+
+        <!-- Total Notifications -->
+        <div class="neo-stat">
+            <span class="neo-stat__k">Notifications</span>
+            <strong class="neo-stat__v">{{ total_notifications }}</strong>
+            <span class="neo-stat__l">received by you</span>
+        </div>
+
+        <!-- Unread Notifications -->
+        <div class="neo-stat {% if unread_notifications_count %}neo-stat--accent{% endif %}">
+            <span class="neo-stat__k">Unread notifications</span>
+            <strong class="neo-stat__v">{{ unread_notifications_count }}</strong>
+            <span class="neo-stat__l">awaiting your attention</span>
+        </div>
+        
+    </section>
+
+    <!-- ===== Appointment metrics ===== -->
+    <section class="neo-grid-3">
+        <div class="neo-panel">
+            <header class="neo-panel__head">
+                <div>
+                    <div class="neo-section-label">Appointments</div>
+                    <h2 class="neo-h3">All-time</h2>
+                </div>
+                <span class="neo-pill neo-pill--live">
+                    <span class="neo-pill__dot"></span> Live
+                </span>
+            </header>
+            <div class="neo-metric">
+                <strong class="neo-metric__v">{{ total_appointments }}</strong>
+                <span class="neo-metric__l">booked to date</span>
+            </div>
+        </div>
+
+        <div class="neo-panel">
+            <header class="neo-panel__head">
+                <div>
+                    <div class="neo-section-label">Pending</div>
+                    <h2 class="neo-h3">Awaiting action</h2>
+                </div>
+                <span class="neo-dot neo-dot--honey"></span>
+            </header>
+            <div class="neo-metric">
+                <strong class="neo-metric__v neo-metric__v--honey">{{ pending_appointments }}</strong>
+                <span class="neo-metric__l">need confirmation</span>
+            </div>
+        </div>
+
+        <div class="neo-panel">
+            <header class="neo-panel__head">
+                <div>
+                    <div class="neo-section-label">Completed</div>
+                    <h2 class="neo-h3">Services rendered</h2>
+                </div>
+                <span class="neo-dot neo-dot--on"></span>
+            </header>
+            <div class="neo-metric">
+                <strong class="neo-metric__v neo-metric__v--sage">{{ completed_appointments }}</strong>
+                <span class="neo-metric__l">closed out</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="neo-schedule">
+
+        <header class="neo-schedule__head">
+            <div class="neo-schedule__head-left">
+                <div class="neo-section-label">Daily schedule</div>
+                <h3>Today's Appointments</h3>
+                <p>Appointments scheduled for {{ today|date:"F d, Y" }}.</p>
+            </div>
+    
+            <div class="neo-schedule__counter">
+                <span class="neo-schedule__counter-dot"></span>
+                <span class="neo-schedule__counter-text">
+                    {{ today_appointments.count }} bookings
+                </span>
+            </div>
+        </header>
+    
+        <div class="neo-schedule__list">
+    
+            {% for appointment in today_appointments %}
+    
+                <div class="neo-schedule__item
+                    {% if appointment.status == 'PENDING' %}
+                        neo-schedule__item--attention
+                    {% endif %}">
+    
+                    <div class="neo-schedule__time">
+                        <span class="neo-schedule__time-main">
+                            {{ appointment.start_time|time:"g:i" }}
+                        </span>
+                        <span class="neo-schedule__time-period">
+                            {{ appointment.start_time|time:"A" }}
+                        </span>
+                    </div>
+    
+                    <span class="neo-schedule__divider"></span>
+    
+                    <div class="neo-schedule__body">
+                        <span class="neo-schedule__customer">{{ appointment.customer_name }}</span>
+                        <span class="neo-schedule__service">{{ appointment.service.name }}</span>
+                    </div>
+    
+                    <span class="neo-schedule__status neo-schedule__status--{{ appointment.status|lower }}">
+                        {{ appointment.get_status_display }}
+                    </span>
+    
+                </div>
+    
+            {% empty %}
+    
+                <div class="neo-schedule__empty">
+                    <div class="neo-schedule__empty-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <p class="neo-schedule__empty-title">No appointments today</p>
+                    <p class="neo-schedule__empty-text">
+                        Your schedule is clear for {{ today|date:"F d, Y" }}. New bookings will appear here automatically.
+                    </p>
+                </div>
+    
+            {% endfor %}
+    
+        </div>
+    
+    </section>
+
+
+    <!-- <section class="neo-dash-panel">
+
+        <header class="neo-dash-panel__head">
+            <div>
+                <div class="neo-section-label">Daily schedule</div>
+                <h3>Today's Appointments</h3>
+                <p>Appointments scheduled for {{ today|date:"F d, Y" }}.</p>
+            </div>
+            <span class="neo-dash-pill neo-dash-pill--live">
+                {{ today_appointments.count }} bookings
+            </span>
+        </header>
+
+        <div class="neo-dash-activity">
+
+            {% for appointment in today_appointments %}
+
+                <div class="neo-dash-activity__item
+                    {% if appointment.status == 'PENDING' %}
+                        neo-dash-activity__item--attention
+                    {% endif %}">
+
+                    <div class="neo-dash-activity__info">
+                        <strong>{{ appointment.customer_name }}</strong>
+                        <span>{{ appointment.service.name }}</span>
+                        <small>
+                            <i class="fas fa-clock"></i>
+                            {{ appointment.start_time|time:"g:i A" }}
+                        </small>
+                    </div>
+
+                    <span class="neo-dash-status neo-dash-status--{{ appointment.status|lower }}">
+                        {{ appointment.get_status_display }}
+                    </span>
+
+                </div>
+
+            {% empty %}
+
+                <div class="neo-dash-activity__empty">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>No appointments scheduled for today.</span>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section> -->
+
+    <!-- ===== Quick actions ===== -->
+    <section class="neo-actions">
+        <a href="{% url 'staff_list' %}" class="neo-action">
+            <div class="neo-action__icon"><i class="fas fa-users"></i></div>
+            <div class="neo-action__text">
+                <strong>Staff directory</strong>
+                <small>View, edit and schedule</small>
+            </div>
+            <i class="fas fa-arrow-right neo-action__arrow"></i>
+        </a>
+        <a href="{% url 'staff_create' %}" class="neo-action">
+            <div class="neo-action__icon"><i class="fas fa-user-plus"></i></div>
+            <div class="neo-action__text">
+                <strong>Add staff</strong>
+                <small>Send onboarding email</small>
+            </div>
+            <i class="fas fa-arrow-right neo-action__arrow"></i>
+        </a>
+        <a href="{% url 'category_list' %}" class="neo-action">
+            <div class="neo-action__icon"><i class="fas fa-tags"></i></div>
+            <div class="neo-action__text">
+                <strong>Categories</strong>
+                <small>Organize your salon services by category.</small>
+            </div>
+            <i class="fas fa-arrow-right neo-action__arrow"></i>
+        </a>
+        <a href="{% url 'service_list' %}" class="neo-action">
+            <div class="neo-action__icon"><i class="fas fa-scissors"></i></div>
+            <div class="neo-action__text">
+                <strong>Services</strong>
+                <small>Manage the treatments and services offered by your salon.</small>
+            </div>
+            <i class="fas fa-arrow-right neo-action__arrow"></i>
+        </a>
+        <a href="{% url 'notification_list' %}" class="neo-action">
+            <div class="neo-action__icon"><i class="fas fa-comment"></i></div>
+            <div class="neo-action__text">
+                <strong>Notifications</strong>
+                <small>Get notified for any appointments been made</small>
+                {% if unread_notifications_count %}
+                    <span class="neo-notification-badge">
+                        {{ unread_notifications_count }}
+                    </span>
+                {% endif %}
+            </div>
+            <i class="fas fa-arrow-right neo-action__arrow"></i>
+        </a>
+
+        <a href="{% url 'customer_list' %}" class="neo-action">
+            <div class="neo-action__icon"><i class="fas fa-user"></i></div>
+            <div class="neo-action__text">
+                <strong>Customer Management</strong>
+                <small>View, search and monitor registered customers.</small>
+                {% if unread_messages_count %}
+                    <span class="neo-badge">
+                        {{ unread_messages_count }}
+                    </span>
+                {% endif %}
+            </div>
+            <i class="fas fa-arrow-right neo-action__arrow"></i>
+        </a>
+
+        <a href="{% url 'contact_message_list' %}" class="neo-action">
+            <div class="neo-action__icon"><i class="fas fa-envelope"></i></div>
+            <div class="neo-action__text">
+                <strong>Customer Messages</strong>
+                <small>Read and manage customer enquiries</small>
+                {% if unread_messages_count %}
+                    <span class="neo-badge">
+                        {{ unread_messages_count }}
+                    </span>
+                {% endif %}
+            </div>
+            <i class="fas fa-arrow-right neo-action__arrow"></i>
+        </a>
+
+        <a href="{% url 'appointment_list' %}" class="neo-action">
+            <div class="neo-action__icon"><i class="fas fa-calendar"></i></div>
+            <div class="neo-action__text">
+                <strong>Appointment Management</strong>
+                <small>View and monitor all appointments booked.</small>
+            </div>
+            <i class="fas fa-arrow-right neo-action__arrow"></i>
+        </a>
+
+        <a href="{% url 'appointment_reports' %}" class="neo-action">
+            <div class="neo-action__icon"><i class="fas fa-chart-line"></i></div>
+            <div class="neo-action__text">
+                <strong>Appointment Reports & Analytics</strong>
+                <small>Distribution of all appointments, track appointment activities, compare bookings etc.</small>
+            </div>
+            <i class="fas fa-arrow-right neo-action__arrow"></i>
+        </a>
+
+        <a href="{% url 'appointment_calendar' %}" class="neo-action">
+            <div class="neo-action__icon"><i class="fas fa-calendar-check"></i></div>
+            <div class="neo-action__text">
+                <strong>Appointment Calendar</strong>
+                <small>Check when appointments are been booked.</small>
+            </div>
+            <i class="fas fa-arrow-right neo-action__arrow"></i>
+        </a>
+
+        <a href="{% url 'payment_list' %}" class="neo-action">
+            <div class="neo-action__icon"><i class="fas fa-wallet"></i></div>
+            <div class="neo-action__text">
+                <strong>Payment Management</strong>
+                <small>View payments, verify transactions and manage payment records.</small>
+            </div>
+            <i class="fas fa-arrow-right neo-action__arrow"></i>
+        </a>
+
+        <a href="{% url 'gallery_image_list' %}" class="neo-action">
+            <div class="neo-action__icon"><i class="fas fa-image"></i></div>
+            <div class="neo-action__text">
+                <strong>Gallery Management</strong>
+                <small>Upload and manage website photos</small>
+            </div>
+            <i class="fas fa-arrow-right neo-action__arrow"></i>
+        </a>
+
+        <a href="{% url 'review_list' %}" class="neo-action">
+            <div class="neo-action__icon"><i class="fas fa-star"></i></div>
+            <div class="neo-action__text">
+                <strong>Customer Reviews</strong>
+                <small>Review, approve and feature customer feedback</small>
+                {% if pending_reviews_count %}
+                    <span class="neo-badge">
+                        {{ pending_reviews_count }} pending
+                    </span>
+                {% endif %}
+            </div>        
+            <i class="fas fa-arrow-right neo-action__arrow"></i>
+        </a>
+    </section>
+
+
+    <section class="neo-activity">
+
+        <header class="neo-section-head neo-section-head--split">
+            <div>
+                <div class="neo-section-label">Activity overview</div>
+                <h2>Recent <em>activity.</em></h2>
+                <p class="neo-muted">Keep track of what's happening across the salon.</p>
+            </div>
+        </header>
+    
+        <div class="neo-activity__grid">
+    
+            <!-- ===== Recent Appointments ===== -->
+            <div class="neo-panel neo-activity__card">
+                <header class="neo-activity__header">
+                    <div class="neo-activity__header-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="neo-activity__header-text">
+                        <h3>Recent appointments</h3>
+                        <span>Latest 5</span>
+                    </div>
+                </header>
+
+                <style>
+                    neo-activity__item {
+                        background: rgba(184, 101, 31, 0.08);
+                    }
+                </style>
+    
+                <div class="neo-activity__body">
+                    {% for appointment in recent_appointments %}
+                        <div class="neo-activity__item {% if appointment.status == 'PENDING' %}neo-activity__item--attention{% endif %}">
+                            <div class="neo-activity__info">
+                                <strong>{{ appointment.customer_name }}</strong>
+                                <span>{{ appointment.service.name }}</span>
+                                <small>
+                                    <i class="fas fa-clock"></i>
+                                    {{ appointment.appointment_date|date:"M d, Y" }}
+                                    · {{ appointment.start_time|time:"g:i A" }}
+                                </small>
+                            </div>
+    
+                            <span class="neo-status neo-status--{{ appointment.status|lower }}">
+                                {{ appointment.get_status_display }}
+                            </span>
+                        </div>
+                    {% empty %}
+                        <div class="neo-activity__empty">
+                            <i class="fas fa-calendar-xmark"></i>
+                            <span>No appointments yet.</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+    
+            <!-- ===== Recent Reviews ===== -->
+            <div class="neo-panel neo-activity__card">
+                <header class="neo-activity__header">
+                    <div class="neo-activity__header-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="neo-activity__header-text">
+                        <h3>Recent reviews</h3>
+                        <span>Latest 5</span>
+                    </div>
+                </header>
+    
+                <div class="neo-activity__body">
+                    {% for review in recent_reviews %}
+                        <div class="neo-activity__item {% if review.status == 'PENDING' %}neo-activity__item--attention{% endif %}">
+                            {% if review.status == 'PENDING' %}
+                                <span class="neo-attention-badge">Pending review</span>
+                            {% endif %}
+                            <div class="neo-activity__info">
+                                <strong>{{ review.name }}</strong>
+                                <span>
+                                    {% if review.service %}
+                                        {{ review.service.name }}
+                                    {% else %}
+                                        General review
+                                    {% endif %}
+                                </span>
+                                <small>
+                                    <i class="fas fa-clock"></i>
+                                    {{ review.created_at|date:"M d, Y · g:i A" }}
+                                </small>
+                            </div>
+    
+                            <a href="{% url 'review_detail' review.id %}" class="neo-activity__link">
+                                <span>View</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    {% empty %}
+                        <div class="neo-activity__empty">
+                            <i class="fas fa-star"></i>
+                            <span>No customer reviews yet.</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+    
+            <!-- ===== Recent Messages ===== -->
+            <div class="neo-panel neo-activity__card">
+                <header class="neo-activity__header">
+                    <div class="neo-activity__header-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="neo-activity__header-text">
+                        <h3>Recent messages</h3>
+                        <span>Latest 5</span>
+                    </div>
+                </header>
+    
+                <div class="neo-activity__body">
+                    {% for customer_message in recent_messages %}
+                        <div class="neo-activity__item {% if customer_message.status == 'UNREAD' %}neo-activity__item--attention{% endif %}">
+                            <div class="neo-activity__info">
+                                <strong>{{ customer_message.name }}</strong>
+                                <span>{{ customer_message.message|truncatechars:65 }}</span>
+                                <small>
+                                    <i class="fas fa-clock"></i>
+                                    {{ customer_message.created_at|date:"M d, Y · g:i A" }}
+                                </small>
+                            </div>
+    
+                            <a href="{% url 'contact_message_detail' customer_message.id %}" class="neo-activity__link">
+                                <span>View</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    {% empty %}
+                        <div class="neo-activity__empty">
+                            <i class="fas fa-inbox"></i>
+                            <span>No customer messages yet.</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- ===== Recent Notifications ===== -->
+            <div class="neo-panel neo-activity__card">
+                <header class="neo-activity__header">
+                    <div class="neo-activity__header-icon">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <div class="neo-activity__header-text">
+                        <h3>Recent notifications</h3>
+                        <span>Latest 5</span>
+                    </div>
+                </header>
+
+                <div class="neo-activity__body">
+                    {% for notification in recent_notifications %}
+                        <div class="neo-activity__item {% if not notification.is_read %}neo-activity__item--unread{% endif %}">
+
+                            <div class="neo-activity__info">
+                                <strong>{{ notification.title }}</strong>
+                                <span>{{ notification.message|truncatechars:75 }}</span>
+                                <small>
+                                    <i class="fas fa-clock"></i>
+                                    {{ notification.created_at|date:"M d, Y · g:i A" }}
+                                </small>
+                            </div>
+
+                            <div class="neo-activity__actions">
+                                {% if not notification.is_read %}
+                                    <span class="neo-activity__new">New</span>
+                                {% endif %}
+
+                                <a href="{% url 'mark_notification_read' notification.id %}" class="neo-activity__link">
+                                    <span>View</span>
+                                    <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </div>
+
+                        </div>
+                    {% empty %}
+                        <div class="neo-activity__empty">
+                            <i class="fas fa-bell-slash"></i>
+                            <span>No notifications yet.</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+    
+        </div>
+    </section>
+
+
+</section>
+{% endblock %}

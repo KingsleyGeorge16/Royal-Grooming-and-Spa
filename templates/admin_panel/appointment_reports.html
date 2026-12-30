@@ -1,0 +1,826 @@
+{% extends 'base.html' %}
+
+{% block title %}Appointment Reports — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+
+<section class="neo-workspace neo-reports">
+
+    <!-- HEADER -->
+    <header class="neo-workspace__head">
+        <div>
+            <span class="neo-eyebrow">Analytics & Insights</span>
+            <h1>Appointment Reports</h1>
+            <p>Business performance, appointment statistics and revenue.</p>
+        </div>
+
+        <a href="{% url 'appointment_list' %}" class="neo-btn neo-btn--outline neo-btn--sm">
+            <i class="fas fa-arrow-left"></i>
+            <span>Appointments</span>
+        </a>
+    </header>
+
+
+    <!-- DATE FILTER -->
+    <div class="neo-panel neo-report-filter">
+
+        <div class="neo-report-filter__head">
+            <div class="neo-report-filter__head-left">
+                <span class="neo-report-filter__icon">
+                    <i class="fas fa-calendar"></i>
+                </span>
+                <div>
+                    <h2>Filter Reports</h2>
+                    <p>Select a date range to analyse business performance.</p>
+                </div>
+            </div>
+
+            {% if start_date_input and end_date_input %}
+                <span class="neo-report-filter__active-pill">
+                    <i class="fas fa-circle-check"></i>
+                    <span>{{ start_date_input }} → {{ end_date_input }}</span>
+                </span>
+            {% else %}
+                <span class="neo-report-filter__active-pill neo-report-filter__active-pill--muted">
+                    <i class="fas fa-circle-info"></i>
+                    <span>All time</span>
+                </span>
+            {% endif %}
+        </div>
+
+        <form method="GET" action="{% url 'appointment_reports' %}"
+              class="neo-report-filter__form">
+
+            <div class="neo-report-filter__fields">
+
+                <div class="neo-form-group">
+                    <label for="start_date">Start Date</label>
+                    <input
+                        type="date"
+                        name="start_date"
+                        id="start_date"
+                        value="{{ start_date_input }}"
+                        class="neo-report-filter__input"
+                    >
+                </div>
+
+                <div class="neo-report-filter__separator" aria-hidden="true">
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+
+                <div class="neo-form-group">
+                    <label for="end_date">End Date</label>
+                    <input
+                        type="date"
+                        name="end_date"
+                        id="end_date"
+                        value="{{ end_date_input }}"
+                        class="neo-report-filter__input"
+                    >
+                </div>
+
+            </div>
+
+            <div class="neo-report-filter__actions">
+                <button type="submit" class="neo-btn neo-btn--sm neo-report-filter__apply">
+                    <i class="fas fa-filter"></i>
+                    <span>Apply Filter</span>
+                </button>
+
+                <a href="{% url 'appointment_reports' %}"
+                   class="neo-btn neo-btn--outline neo-btn--sm neo-report-filter__reset">
+                    <i class="fas fa-rotate-left"></i>
+                    <span>Reset</span>
+                </a>
+            </div>
+
+        </form>
+
+
+        <!-- CSV EXPORT -->
+        <form method="GET"
+              action="{% url 'appointment_reports' %}"
+              class="neo-report-export">
+
+            <input
+                type="hidden"
+                name="start_date"
+                value="{{ start_date_input }}"
+            >
+
+            <input
+                type="hidden"
+                name="end_date"
+                value="{{ end_date_input }}"
+            >
+
+            <input
+                type="hidden"
+                name="export"
+                value="csv"
+            >
+
+            <button type="submit"
+                    class="neo-btn neo-btn--outline neo-btn--sm">
+
+                <i class="fas fa-file-csv"></i>
+                <span>Download CSV Report</span>
+
+            </button>
+
+        </form>
+
+
+        {% if date_filter_error %}
+            <p class="neo-report-filter__error">
+                <i class="fas fa-triangle-exclamation"></i>
+                <span>{{ date_filter_error }}</span>
+            </p>
+        {% endif %}
+
+    </div>
+
+
+    <!-- APPOINTMENT OVERVIEW -->
+    <div class="neo-reports__section-label">
+        <span class="neo-section-label">Overview</span>
+    </div>
+
+    <div class="neo-stats-grid neo-reports__stats">
+
+        <div class="neo-stat-card neo-stat-card--total">
+            <span class="neo-stat-card__label">Total Appointments</span>
+            <strong class="neo-stat-card__value">{{ total_appointments }}</strong>
+            <small class="neo-stat-card__hint">all statuses</small>
+        </div>
+
+        <div class="neo-stat-card neo-stat-card--pending">
+            <span class="neo-stat-card__label">
+                <i class="status-dot pending"></i> Pending
+            </span>
+            <strong class="neo-stat-card__value">{{ pending_count }}</strong>
+            <small class="neo-stat-card__hint">awaiting confirmation</small>
+        </div>
+
+        <div class="neo-stat-card neo-stat-card--confirmed">
+            <span class="neo-stat-card__label">
+                <i class="status-dot confirmed"></i> Confirmed
+            </span>
+            <strong class="neo-stat-card__value">{{ confirmed_count }}</strong>
+            <small class="neo-stat-card__hint">scheduled</small>
+        </div>
+
+        <div class="neo-stat-card neo-stat-card--in-progress">
+            <span class="neo-stat-card__label">
+                <i class="status-dot in-progress"></i> In Progress
+            </span>
+            <strong class="neo-stat-card__value">{{ in_progress_count }}</strong>
+            <small class="neo-stat-card__hint">currently active</small>
+        </div>
+
+        <div class="neo-stat-card neo-stat-card--completed">
+            <span class="neo-stat-card__label">
+                <i class="status-dot completed"></i> Completed
+            </span>
+            <strong class="neo-stat-card__value">{{ completed_count }}</strong>
+            <small class="neo-stat-card__hint">successfully served</small>
+        </div>
+
+        <div class="neo-stat-card neo-stat-card--cancelled">
+            <span class="neo-stat-card__label">
+                <i class="status-dot cancelled"></i> Cancelled
+            </span>
+            <strong class="neo-stat-card__value">{{ cancelled_count }}</strong>
+            <small class="neo-stat-card__hint">by customer or staff</small>
+        </div>
+
+        <div class="neo-stat-card neo-stat-card--no-show">
+            <span class="neo-stat-card__label">
+                <i class="status-dot no-show"></i> No Shows
+            </span>
+            <strong class="neo-stat-card__value">{{ no_show_count }}</strong>
+            <small class="neo-stat-card__hint">missed appointments</small>
+        </div>
+
+    </div>
+
+
+    <!-- REVENUE HERO -->
+    <div class="neo-reports__revenue">
+        <div class="neo-reports__revenue-content">
+            <span class="neo-eyebrow">Revenue</span>
+            <h2 class="neo-reports__revenue-value">₦{{ total_revenue|floatformat:2 }}</h2>
+            <p class="neo-reports__revenue-note">
+                <i class="fas fa-circle-info"></i>
+                Revenue from completed appointments only.
+            </p>
+        </div>
+
+        <div class="neo-reports__revenue-icon">
+            <i class="fas fa-coins"></i>
+        </div>
+    </div>
+
+
+    <!-- ==================== CHARTS ==================== -->
+    <div class="neo-reports__section-label">
+        <span class="neo-section-label">Visual Analytics</span>
+    </div>
+
+    <div class="neo-reports__charts">
+
+        <!-- APPOINTMENT STATUS CHART -->
+        <div class="neo-panel neo-reports__panel neo-reports__chart-panel">
+            <div class="neo-panel__head">
+                <div>
+                    <h2>Appointment Status Overview</h2>
+                    <p class="neo-panel__sub">Distribution of all appointments.</p>
+                </div>
+                <span class="neo-reports__badge neo-reports__badge--chart">
+                    <i class="fas fa-chart-pie"></i>
+                </span>
+            </div>
+
+            <div class="neo-chart-container neo-chart-container--doughnut">
+                <canvas id="appointmentStatusChart"></canvas>
+            </div>
+        </div>
+
+        <!-- MONTHLY TRENDS CHART -->
+        <div class="neo-panel neo-reports__panel neo-reports__chart-panel">
+            <div class="neo-panel__head">
+                <div>
+                    <h2>Monthly Appointment Trends</h2>
+                    <p class="neo-panel__sub">Track appointment activity over time.</p>
+                </div>
+                <span class="neo-reports__badge neo-reports__badge--chart">
+                    <i class="fas fa-chart-line"></i>
+                </span>
+            </div>
+
+            <div class="neo-chart-container">
+                <canvas id="monthlyTrendsChart"></canvas>
+            </div>
+        </div>
+
+        <!-- SERVICE PERFORMANCE CHART -->
+        <div class="neo-panel neo-reports__panel neo-reports__chart-panel">
+            <div class="neo-panel__head">
+                <div>
+                    <h2>Service Performance</h2>
+                    <p class="neo-panel__sub">Compare bookings across services.</p>
+                </div>
+                <span class="neo-reports__badge neo-reports__badge--chart">
+                    <i class="fas fa-chart-bar"></i>
+                </span>
+            </div>
+
+            <div class="neo-chart-container">
+                <canvas id="servicePerformanceChart"></canvas>
+            </div>
+        </div>
+
+        <!-- STAFF PERFORMANCE CHART -->
+        <div class="neo-panel neo-reports__panel neo-reports__chart-panel">
+            <div class="neo-panel__head">
+                <div>
+                    <h2>Staff Performance</h2>
+                    <p class="neo-panel__sub">Compare appointments handled by staff.</p>
+                </div>
+                <span class="neo-reports__badge neo-reports__badge--chart">
+                    <i class="fas fa-user-group"></i>
+                </span>
+            </div>
+
+            <div class="neo-chart-container">
+                <canvas id="staffPerformanceChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+    <!-- ==================== /CHARTS ==================== -->
+
+
+    <!-- SERVICE PERFORMANCE -->
+    <div class="neo-panel neo-reports__panel">
+        <div class="neo-panel__head">
+            <div>
+                <h2>Service Performance</h2>
+                <p class="neo-panel__sub">Bookings, completions and revenue per service.</p>
+            </div>
+            <span class="neo-reports__badge">
+                {{ service_performance|length }} service{{ service_performance|length|pluralize }}
+            </span>
+        </div>
+
+        <div class="neo-table-wrapper">
+            <table class="neo-table neo-reports__table">
+                <thead>
+                    <tr>
+                        <th>Service</th>
+                        <th class="is-num">Total Bookings</th>
+                        <th class="is-num">Completed</th>
+                        <th class="is-num">Revenue</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for service in service_performance %}
+                        <tr>
+                            <td>
+                                <div class="neo-reports__service">
+                                    <span class="neo-reports__service-dot"></span>
+                                    <strong>{{ service.name }}</strong>
+                                </div>
+                            </td>
+                            <td class="is-num">{{ service.total_bookings }}</td>
+                            <td class="is-num">
+                                <span class="neo-reports__pill neo-reports__pill--completed">
+                                    {{ service.completed_bookings }}
+                                </span>
+                            </td>
+                            <td class="is-num neo-reports__money">
+                                ₦{{ service.revenue|default:0|floatformat:2 }}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4">
+                                <div class="neo-empty-state neo-empty-state--sm">
+                                    <i class="fas fa-chart-pie neo-empty-state__icon"></i>
+                                    <p>No service data available.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+    <!-- STAFF PERFORMANCE -->
+    <div class="neo-panel neo-reports__panel">
+        <div class="neo-panel__head">
+            <div>
+                <h2>Staff Performance</h2>
+                <p class="neo-panel__sub">Appointments and revenue per staff member.</p>
+            </div>
+            <span class="neo-reports__badge">
+                {{ staff_performance|length }} staff member{{ staff_performance|length|pluralize }}
+            </span>
+        </div>
+
+        <div class="neo-table-wrapper">
+            <table class="neo-table neo-reports__table">
+                <thead>
+                    <tr>
+                        <th>Staff Member</th>
+                        <th class="is-num">Total</th>
+                        <th class="is-num">Completed</th>
+                        <th class="is-num">Cancelled</th>
+                        <th class="is-num">No Shows</th>
+                        <th class="is-num">Revenue</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for staff in staff_performance %}
+                        <tr>
+                            <td>
+                                <div class="neo-reports__staff">
+                                    <span class="neo-reports__avatar">
+                                        <i class="fas fa-user"></i>
+                                    </span>
+                                    <strong>
+                                        {{ staff.user.get_full_name|default:staff.user.username }}
+                                    </strong>
+                                </div>
+                            </td>
+                            <td class="is-num">{{ staff.total_appointments }}</td>
+                            <td class="is-num">
+                                <span class="neo-reports__pill neo-reports__pill--completed">
+                                    {{ staff.completed_appointments }}
+                                </span>
+                            </td>
+                            <td class="is-num">
+                                <span class="neo-reports__pill neo-reports__pill--cancelled">
+                                    {{ staff.cancelled_appointments }}
+                                </span>
+                            </td>
+                            <td class="is-num">
+                                <span class="neo-reports__pill neo-reports__pill--no-show">
+                                    {{ staff.no_show_appointments }}
+                                </span>
+                            </td>
+                            <td class="is-num neo-reports__money">
+                                ₦{{ staff.revenue|default:0|floatformat:2 }}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6">
+                                <div class="neo-empty-state neo-empty-state--sm">
+                                    <i class="fas fa-user-group neo-empty-state__icon"></i>
+                                    <p>No staff performance data available.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+    <!-- MONTHLY TRENDS -->
+    <div class="neo-panel neo-reports__panel">
+        <div class="neo-panel__head">
+            <div>
+                <h2>Monthly Appointment Trends</h2>
+                <p class="neo-panel__sub">Monthly appointment activity.</p>
+            </div>
+            <span class="neo-reports__badge">
+                {{ monthly_trends|length }} month{{ monthly_trends|length|pluralize }}
+            </span>
+        </div>
+
+        <div class="neo-table-wrapper">
+            <table class="neo-table neo-reports__table">
+                <thead>
+                    <tr>
+                        <th>Month</th>
+                        <th class="is-num">Total</th>
+                        <th class="is-num">Completed</th>
+                        <th class="is-num">Cancelled</th>
+                        <th class="is-bar">Completion Rate</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for trend in monthly_trends %}
+                        <tr>
+                            <td>
+                                <strong>{{ trend.month|date:"F Y" }}</strong>
+                            </td>
+                            <td class="is-num">{{ trend.total }}</td>
+                            <td class="is-num">
+                                <span class="neo-reports__pill neo-reports__pill--completed">
+                                    {{ trend.completed }}
+                                </span>
+                            </td>
+                            <td class="is-num">
+                                <span class="neo-reports__pill neo-reports__pill--cancelled">
+                                    {{ trend.cancelled }}
+                                </span>
+                            </td>
+                            <td class="is-bar">
+                                {% if trend.total > 0 %}
+                                    {% widthratio trend.completed trend.total 100 as pct %}
+                                    <div class="neo-reports__bar">
+                                        <div class="neo-reports__bar-fill"
+                                             style="width: {{ pct }}%;"></div>
+                                    </div>
+                                    <span class="neo-reports__bar-label">{{ pct }}%</span>
+                                {% else %}
+                                    <span class="neo-reports__bar-empty">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5">
+                                <div class="neo-empty-state neo-empty-state--sm">
+                                    <i class="fas fa-chart-line neo-empty-state__icon"></i>
+                                    <p>No monthly data available yet.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+
+
+
+{{ status_chart|json_script:"status-chart-data" }}
+{{ monthly_chart|json_script:"monthly-chart-data" }}
+{{ service_chart|json_script:"service-chart-data" }}
+{{ staff_chart|json_script:"staff-chart-data" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+(function () {
+
+    function initializeReportCharts() {
+
+        // Prevent initialization if Chart.js has not loaded.
+        if (typeof Chart === 'undefined') {
+            console.error('Chart.js failed to load.');
+            return;
+        }
+
+        // Safely retrieve Django chart data.
+        function getChartData(elementId) {
+            const element = document.getElementById(elementId);
+
+            if (!element) {
+                console.error('Missing chart data:', elementId);
+                return null;
+            }
+
+            try {
+                return JSON.parse(element.textContent);
+            } catch (error) {
+                console.error('Invalid chart data:', elementId, error);
+                return null;
+            }
+        }
+
+        const statusData = getChartData('status-chart-data');
+        const monthlyData = getChartData('monthly-chart-data');
+        const serviceData = getChartData('service-chart-data');
+        const staffData = getChartData('staff-chart-data');
+
+        if (!statusData || !monthlyData || !serviceData || !staffData) {
+            return;
+        }
+
+        // ROYAL GROOMING & SPA THEME
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = '#a9a9b8';
+
+        const gold = '#c5a059';
+        const navy = '#14213d';
+        const green = '#399b76';
+        const red = '#d45c5c';
+
+        const commonOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+                duration: 1200,
+                easing: 'easeOutQuart'
+            },
+            plugins: {
+                legend: {
+                    labels: {
+                        usePointStyle: true,
+                        padding: 20,
+                        color: '#b8b8c5'
+                    }
+                }
+            }
+        };
+
+        // 1. APPOINTMENT STATUS DOUGHNUT
+        const statusCanvas = document.getElementById(
+            'appointmentStatusChart'
+        );
+
+        if (statusCanvas) {
+
+            new Chart(statusCanvas, {
+                type: 'doughnut',
+
+                data: {
+                    labels: statusData.labels,
+
+                    datasets: [{
+                        data: statusData.data,
+
+                        backgroundColor: [
+                            '#d6a84f',
+                            '#4c8cba',
+                            '#8b78c6',
+                            green,
+                            red,
+                            '#858585'
+                        ],
+
+                        borderColor: '#1b1b25',
+                        borderWidth: 4,
+                        hoverOffset: 12
+                    }]
+                },
+
+                options: {
+                    ...commonOptions,
+                    cutout: '72%',
+
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20,
+                                color: '#b8b8c5'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 2. MONTHLY APPOINTMENT TRENDS
+        const monthlyCanvas = document.getElementById(
+            'monthlyTrendsChart'
+        );
+
+        if (monthlyCanvas) {
+
+            new Chart(monthlyCanvas, {
+                type: 'line',
+
+                data: {
+                    labels: monthlyData.labels,
+
+                    datasets: [
+                        {
+                            label: 'Total Appointments',
+                            data: monthlyData.total,
+                            borderColor: gold,
+                            backgroundColor: 'rgba(197,160,89,0.12)',
+                            fill: true,
+                            tension: 0.4,
+                            borderWidth: 3,
+                            pointRadius: 4
+                        },
+                        {
+                            label: 'Completed',
+                            data: monthlyData.completed,
+                            borderColor: green,
+                            tension: 0.4,
+                            borderWidth: 2,
+                            pointRadius: 4
+                        },
+                        {
+                            label: 'Cancelled',
+                            data: monthlyData.cancelled,
+                            borderColor: red,
+                            tension: 0.4,
+                            borderWidth: 2,
+                            pointRadius: 4
+                        }
+                    ]
+                },
+
+                options: {
+                    ...commonOptions,
+
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: '#a9a9b8'
+                            }
+                        },
+
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0,
+                                color: '#a9a9b8'
+                            },
+                            grid: {
+                                color: 'rgba(255,255,255,0.06)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 3. SERVICE PERFORMANCE
+        const serviceCanvas = document.getElementById(
+            'servicePerformanceChart'
+        );
+
+        if (serviceCanvas) {
+
+            new Chart(serviceCanvas, {
+                type: 'bar',
+
+                data: {
+                    labels: serviceData.labels,
+
+                    datasets: [{
+                        label: 'Total Bookings',
+                        data: serviceData.data,
+                        backgroundColor: gold,
+                        borderRadius: 8,
+                        maxBarThickness: 55
+                    }]
+                },
+
+                options: {
+                    ...commonOptions,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        },
+
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            },
+                            grid: {
+                                color: 'rgba(255,255,255,0.06)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 4. STAFF PERFORMANCE
+        const staffCanvas = document.getElementById(
+            'staffPerformanceChart'
+        );
+
+        if (staffCanvas) {
+
+            new Chart(staffCanvas, {
+                type: 'bar',
+
+                data: {
+                    labels: staffData.labels,
+
+                    datasets: [{
+                        label: 'Appointments Handled',
+                        data: staffData.data,
+                        backgroundColor: navy,
+                        borderColor: gold,
+                        borderWidth: 1,
+                        borderRadius: 8,
+                        maxBarThickness: 55
+                    }]
+                },
+
+                options: {
+                    ...commonOptions,
+
+                    indexAxis: 'y',
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            },
+                            grid: {
+                                color: 'rgba(255,255,255,0.06)'
+                            }
+                        },
+
+                        y: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        console.log('Royal Grooming & Spa analytics initialized.');
+
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener(
+            'DOMContentLoaded',
+            initializeReportCharts
+        );
+    } else {
+        initializeReportCharts();
+    }
+
+})();
+</script>
+
+
+{% endblock %}

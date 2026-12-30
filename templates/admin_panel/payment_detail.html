@@ -1,0 +1,286 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Payment Details — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+
+<style>
+
+</style>
+
+
+<div class="neo-pd-shell">
+    <div class="neo-pd-panel">
+
+        <!-- ===== HEADER ===== -->
+        <header class="neo-pd-header">
+            <div>
+                <h1>Payment Details</h1>
+                <p>Inspect and manage this customer's transaction.</p>
+            </div>
+            <a href="{% url 'payment_list' %}" class="neo-pd-back">
+                <i class="fas fa-arrow-left"></i>
+                Back to Payments
+            </a>
+        </header>
+
+
+        <!-- ===== BODY GRID ===== -->
+        <div class="neo-pd-body">
+
+            <!-- MAIN CONTENT -->
+            <div class="neo-pd-main">
+
+                <!-- SUMMARY -->
+                <div>
+                    <div class="neo-pd-section-label">Summary</div>
+                    <div class="neo-pd-summary">
+                        <i class="fas fa-wallet neo-pd-summary__icon"></i>
+
+                        <div class="neo-pd-summary__label">Appointment Payment Amount</div>
+                        <div class="neo-pd-summary__amount">₦{{ payment.amount|floatformat:2 }}</div>
+
+                        <div class="neo-pd-summary__meta">
+                            <span>Transaction ID</span>
+                            <strong>#{{ payment.id }}</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CUSTOMER INFORMATION -->
+                <div class="neo-pd-card">
+                    <div class="neo-pd-card__header">
+                        <h2>Customer Information</h2>
+                        <p>Details of the customer who made the booking.</p>
+                    </div>
+                    <div class="neo-pd-card__body">
+                        <div class="neo-pd-info">
+
+                            <div class="neo-pd-info__row">
+                                <span class="neo-pd-info__label">Customer Name</span>
+                                <span class="neo-pd-info__value">{{ appointment.customer_name }}</span>
+                            </div>
+
+                            <div class="neo-pd-info__row">
+                                <span class="neo-pd-info__label">Email Address</span>
+                                <span class="neo-pd-info__value">
+                                    {% if appointment.customer_email %}
+                                        <a href="mailto:{{ appointment.customer_email }}">{{ appointment.customer_email }}</a>
+                                    {% else %}
+                                        Not provided
+                                    {% endif %}
+                                </span>
+                            </div>
+
+                            <div class="neo-pd-info__row">
+                                <span class="neo-pd-info__label">Phone Number</span>
+                                <span class="neo-pd-info__value">
+                                    {% if appointment.customer_phone %}
+                                        <a href="tel:{{ appointment.customer_phone }}">{{ appointment.customer_phone }}</a>
+                                    {% else %}
+                                        Not provided
+                                    {% endif %}
+                                </span>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- APPOINTMENT INFORMATION -->
+                <div class="neo-pd-card">
+                    <div class="neo-pd-card__header">
+                        <h2>Appointment Information</h2>
+                        <p>Booking associated with this payment.</p>
+                    </div>
+                    <div class="neo-pd-card__body">
+                        <div class="neo-pd-info">
+
+                            <div class="neo-pd-info__row">
+                                <span class="neo-pd-info__label">Service</span>
+                                <span class="neo-pd-info__value">{{ appointment.service.name }}</span>
+                            </div>
+
+                            <div class="neo-pd-info__row">
+                                <span class="neo-pd-info__label">Assigned Staff</span>
+                                <span class="neo-pd-info__value">
+                                    {% if appointment.staff %}{{ appointment.staff }}{% else %}Not assigned{% endif %}
+                                </span>
+                            </div>
+
+                            <div class="neo-pd-info__row">
+                                <span class="neo-pd-info__label">Appointment Date</span>
+                                <span class="neo-pd-info__value">{{ appointment.appointment_date|date:"d M Y" }}</span>
+                            </div>
+
+                            <div class="neo-pd-info__row">
+                                <span class="neo-pd-info__label">Appointment Time</span>
+                                <span class="neo-pd-info__value">{{ appointment.start_time|time:"h:i A" }}</span>
+                            </div>
+
+                            <div class="neo-pd-info__row">
+                                <span class="neo-pd-info__label">Service Location</span>
+                                <span class="neo-pd-info__value">{{ appointment.get_location_display }}</span>
+                            </div>
+
+                            <div class="neo-pd-info__row">
+                                <span class="neo-pd-info__label">Appointment Status</span>
+                                <span class="neo-pd-info__value">{{ appointment.get_status_display }}</span>
+                            </div>
+
+                            <div class="neo-pd-info__row">
+                                <span class="neo-pd-info__label">Appointment Amount</span>
+                                <span class="neo-pd-info__value">₦{{ appointment.price|floatformat:2 }}</span>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TRANSACTION INFORMATION -->
+                <div class="neo-pd-card">
+                    <div class="neo-pd-card__header">
+                        <h2>Transaction Information</h2>
+                        <p>Recorded payment details and reference.</p>
+                    </div>
+                    <div class="neo-pd-card__body">
+                        <div class="neo-pd-info">
+
+                            <div class="neo-pd-info__row">
+                                <span class="neo-pd-info__label">Payment Method</span>
+                                <span class="neo-pd-info__value">{{ appointment.get_payment_method_display }}</span>
+                            </div>
+
+                            <div class="neo-pd-info__row">
+                                <span class="neo-pd-info__label">Transaction Reference</span>
+                                <span class="neo-pd-info__value">
+                                    {% if payment.transaction_reference %}
+                                        {{ payment.transaction_reference }}
+                                    {% else %}
+                                        Not provided
+                                    {% endif %}
+                                </span>
+                            </div>
+
+                            <div class="neo-pd-info__row">
+                                <span class="neo-pd-info__label">Record Created</span>
+                                <span class="neo-pd-info__value">{{ payment.created_at|date:"d M Y, h:i A" }}</span>
+                            </div>
+
+                            <div class="neo-pd-info__row">
+                                <span class="neo-pd-info__label">Payment Date</span>
+                                <span class="neo-pd-info__value">
+                                    {% if payment.paid_at %}
+                                        {{ payment.paid_at|date:"d M Y, h:i A" }}
+                                    {% else %}
+                                        Not recorded
+                                    {% endif %}
+                                </span>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- SIDEBAR -->
+            <aside class="neo-pd-sidebar">
+
+                <!-- CURRENT STATUS -->
+                <div class="neo-pd-card">
+                    <div class="neo-pd-card__header">
+                        <h2>Payment Status</h2>
+                        <p>Current status of this transaction.</p>
+                    </div>
+                    <div class="neo-pd-card__body">
+
+                        {% if payment.status == 'PAID' %}
+                            <span class="neo-pd-status neo-pd-status--paid">
+                                <i class="fas fa-check-circle"></i> Paid
+                            </span>
+                        {% elif payment.status == 'PENDING' %}
+                            <span class="neo-pd-status neo-pd-status--pending">
+                                <i class="fas fa-clock"></i> Pending
+                            </span>
+                        {% elif payment.status == 'UNPAID' %}
+                            <span class="neo-pd-status neo-pd-status--unpaid">
+                                <i class="fas fa-wallet"></i> Unpaid
+                            </span>
+                        {% elif payment.status == 'FAILED' %}
+                            <span class="neo-pd-status neo-pd-status--failed">
+                                <i class="fas fa-times-circle"></i> Failed
+                            </span>
+                        {% elif payment.status == 'REFUNDED' %}
+                            <span class="neo-pd-status neo-pd-status--refunded">
+                                <i class="fas fa-undo"></i> Refunded
+                            </span>
+                        {% endif %}
+
+                    </div>
+                </div>
+
+                <!-- UPDATE PAYMENT -->
+                <div class="neo-pd-card">
+                    <div class="neo-pd-card__header">
+                        <h2>Update Payment</h2>
+                        <p>Change the payment status or transaction reference.</p>
+                    </div>
+                    <div class="neo-pd-card__body">
+
+                        <form method="POST" class="neo-pd-form">
+                            {% csrf_token %}
+
+                            <div class="neo-pd-form__group">
+                                <label for="payment-status">Payment Status</label>
+                                <select name="status" id="payment-status" required>
+                                    {% for value, label in payment_status_choices %}
+                                        <option value="{{ value }}" {% if payment.status == value %}selected{% endif %}>
+                                            {{ label }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="neo-pd-form__group">
+                                <label for="transaction-reference">Transaction Reference</label>
+                                <input
+                                    type="text"
+                                    name="transaction_reference"
+                                    id="transaction-reference"
+                                    value="{{ payment.transaction_reference }}"
+                                    placeholder="Enter transaction reference"
+                                >
+                                <span class="neo-pd-form__hint">
+                                    Enter the reference provided by the payment provider or bank, where applicable.
+                                </span>
+                            </div>
+
+                            <button type="submit" class="neo-pd-submit">
+                                <i class="fas fa-save"></i>
+                                Save Payment Changes
+                            </button>
+                        </form>
+
+                    </div>
+                </div>
+
+                <!-- NOTICE -->
+                <div class="neo-pd-notice">
+                    <i class="fas fa-info-circle"></i>
+                    <p>
+                        Only mark a payment as paid after confirming that the money
+                        has actually been received. Updating this record also updates
+                        the appointment's payment status.
+                    </p>
+                </div>
+
+            </aside>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }} — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+<section class="neo-workspace neo-workspace--narrow">
+
+    <!-- ===== Header ===== -->
+    <header class="neo-workspace__head">
+        <div>
+            <a href="{% url 'gallery_image_list' %}" class="neo-back">
+                <i class="fas fa-arrow-left"></i> Back to gallery
+            </a>
+            <div class="neo-section-label" style="margin-top: 16px;">
+                {% if gallery_image %}Editing{% else %}New image{% endif %}
+            </div>
+            <h1>{{ page_title }}</h1>
+            <p class="neo-muted">
+                Add your photo details and choose how it should appear on your website.
+            </p>
+        </div>
+    </header>
+
+    <form method="POST" enctype="multipart/form-data" class="neo-panel">
+        {% csrf_token %}
+
+        <!-- ===== 01 Details ===== -->
+        <div class="neo-form__section">
+            <header class="neo-form__head">
+                <div class="neo-section-label">01 — Details</div>
+                <p class="neo-muted">The image title and description shown on your site.</p>
+            </header>
+
+            <div class="neo-form__grid">
+                <div class="neo-field neo-field--full">
+                    <label for="title">Image title</label>
+                    <input type="text"
+                           name="title"
+                           id="title"
+                           class="neo-input"
+                           maxlength="150"
+                           value="{% if form_data %}{{ form_data.title }}{% elif gallery_image %}{{ gallery_image.title }}{% endif %}"
+                           placeholder="e.g. Classic Haircut Transformation">
+                </div>
+
+                <div class="neo-field neo-field--full">
+                    <label for="description">Description</label>
+                    <textarea name="description"
+                              id="description"
+                              class="neo-input"
+                              rows="4"
+                              placeholder="Describe this photo or the service shown...">{% if form_data %}{{ form_data.description }}{% elif gallery_image %}{{ gallery_image.description }}{% endif %}</textarea>
+                </div>
+
+                <div class="neo-field neo-field--full">
+                    <label for="category">Service category</label>
+                    <select name="category" id="category" class="neo-input">
+                        <option value="">No category</option>
+                        {% for category in categories %}
+                            <option value="{{ category.id }}"
+                                {% if form_data and form_data.category == category.id|stringformat:'s' %}
+                                    selected
+                                {% elif gallery_image and gallery_image.category_id == category.id %}
+                                    selected
+                                {% endif %}>
+                                {{ category.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <small class="neo-hint">
+                        <i class="fas fa-circle-info"></i>
+                        Select the service category associated with this photo.
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 02 Image ===== -->
+        <div class="neo-form__section">
+            <header class="neo-form__head">
+                <div class="neo-section-label">02 — Image</div>
+                <p class="neo-muted">
+                    {% if gallery_image %}
+                        Replace the current image or leave empty to keep it.
+                    {% else %}
+                        Choose a photo from your device.
+                    {% endif %}
+                </p>
+            </header>
+
+            <div class="neo-photo-editor">
+                <div class="neo-photo-editor__preview" data-photo-preview>
+                    {% if gallery_image and gallery_image.image %}
+                        <img src="{{ gallery_image.image.url }}" alt="{{ gallery_image.title }}">
+                    {% else %}
+                        <span class="neo-avatar neo-avatar--xl">
+                            <i class="fas fa-image"></i>
+                        </span>
+                    {% endif %}
+                </div>
+
+                <div class="neo-photo-editor__upload">
+                    <label for="image" class="neo-upload-trigger">
+                        <span class="neo-upload-trigger__icon">
+                            <i class="fas fa-cloud-arrow-up"></i>
+                        </span>
+                        <span class="neo-upload-trigger__text">
+                            <strong>
+                                {% if gallery_image %}Replace image{% else %}Choose an image{% endif %}
+                            </strong>
+                            <small>JPG, PNG, or WebP · high quality works best</small>
+                        </span>
+                    </label>
+                    <input type="file"
+                           name="image"
+                           id="image"
+                           accept="image/*"
+                           {% if not gallery_image %}required{% endif %}
+                           data-photo-input
+                           hidden>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 03 Visibility ===== -->
+        <div class="neo-form__section">
+            <header class="neo-form__head">
+                <div class="neo-section-label">03 — Visibility</div>
+                <p class="neo-muted">Control how this image appears on your site.</p>
+            </header>
+
+            <div class="neo-settings">
+                <label class="neo-setting">
+                    <div class="neo-setting__text">
+                        <strong>Featured on homepage</strong>
+                        <span>Highlight this image in the featured gallery.</span>
+                    </div>
+                    <span class="neo-switch">
+                        <input type="checkbox"
+                               name="is_featured"
+                               {% if form_data %}
+                                   {% if form_data.is_featured %}checked{% endif %}
+                               {% elif gallery_image and gallery_image.is_featured %}
+                                   checked
+                               {% endif %}>
+                        <span class="neo-switch__track"><span class="neo-switch__thumb"></span></span>
+                    </span>
+                </label>
+
+                <label class="neo-setting">
+                    <div class="neo-setting__text">
+                        <strong>Publish on website</strong>
+                        <span>Make this image visible to site visitors.</span>
+                    </div>
+                    <span class="neo-switch">
+                        <input type="checkbox"
+                               name="is_active"
+                               {% if form_data %}
+                                   {% if form_data.is_active %}checked{% endif %}
+                               {% elif gallery_image %}
+                                   {% if gallery_image.is_active %}checked{% endif %}
+                               {% else %}
+                                   checked
+                               {% endif %}>
+                        <span class="neo-switch__track"><span class="neo-switch__thumb"></span></span>
+                    </span>
+                </label>
+            </div>
+        </div>
+
+        <!-- ===== Submit ===== -->
+        <div class="neo-form__submit">
+            <a href="{% url 'gallery_image_list' %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                <span>Cancel</span>
+            </a>
+            <button type="submit" class="neo-btn">
+                <i class="fas fa-circle-check"></i>
+                <span>{{ submit_label }}</span>
+            </button>
+        </div>
+
+    </form>
+
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        const input = document.querySelector('[data-photo-input]');
+        const preview = document.querySelector('[data-photo-preview]');
+        if (!input || !preview) return;
+
+        input.addEventListener('change', function () {
+            const file = this.files[0];
+
+            if (!file) {
+                // Restore original preview if possible — otherwise leave as is
+                return;
+            }
+
+            if (!file.type.startsWith('image/')) {
+                alert('Please select a valid image file.');
+                this.value = '';
+                return;
+            }
+
+            const url = URL.createObjectURL(file);
+            preview.innerHTML = '<img src="' + url + '" alt="Preview">';
+        });
+    })();
+</script>
+{% endblock %}

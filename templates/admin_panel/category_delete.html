@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Delete Category — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+<section class="neo-workspace neo-workspace--narrow">
+
+    <a href="{% url 'category_list' %}" class="neo-back">
+        <i class="fas fa-arrow-left"></i> Back to categories
+    </a>
+
+    <div class="neo-confirm neo-confirm--danger">
+        <div class="neo-confirm__icon"><i class="fas fa-xmark"></i></div>
+
+        <div class="neo-confirm__body">
+            <div class="neo-section-label">Permanent action</div>
+
+            {% if service_count > 0 %}
+                <h1>Cannot delete <em>{{ category.name }}.</em></h1>
+
+                <p class="neo-muted">
+                    This category currently contains
+                    <strong>{{ service_count }} service{{ service_count|pluralize }}</strong>.
+                </p>
+
+                <div class="neo-confirm__panel">
+                    <div class="neo-section-label">Conflict detected</div>
+                    <p class="neo-confirm__count">
+                        <strong>{{ service_count }}</strong>
+                        service{{ service_count|pluralize }} still assigned
+                    </p>
+                    <p class="neo-muted">
+                        Deactivate it instead, or move/delete its services first.
+                    </p>
+                </div>
+
+                <div class="neo-confirm__actions">
+                    <a href="{% url 'category_list' %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                        <span>Go back</span>
+                    </a>
+                    <a href="{% url 'category_deactivate' category.id %}" class="neo-btn neo-btn--warn">
+                        <i class="fas fa-ban"></i>
+                        <span>Deactivate instead</span>
+                    </a>
+                </div>
+            {% else %}
+                <h1>Delete <em>{{ category.name }}?</em></h1>
+
+                <p class="neo-muted">
+                    This category has no services and can be permanently deleted.
+                </p>
+
+                <div class="neo-confirm__panel">
+                    <div class="neo-section-label">What will be deleted</div>
+                    <ul class="neo-confirm__list">
+                        <li>The category will be permanently removed</li>
+                        <li>It will no longer appear on the public site</li>
+                        <li class="neo-confirm__list-item--warning">This action cannot be reversed</li>
+                    </ul>
+                </div>
+
+                <form method="POST" class="neo-confirm__actions">
+                    {% csrf_token %}
+                    <a href="{% url 'category_list' %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                        <span>Cancel</span>
+                    </a>
+                    <button type="submit" class="neo-btn neo-btn--danger">
+                        <i class="fas fa-trash"></i>
+                        <span>Permanently delete</span>
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+</section>
+{% endblock %}

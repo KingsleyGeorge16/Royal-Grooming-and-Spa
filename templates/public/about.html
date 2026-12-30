@@ -1,0 +1,275 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    About Us — {% if salon %}{{ salon.name }}{% else %}Royal Grooming & Spa{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<!-- ========== HERO ========== -->
+<!-- <section class="neo-hero neo-hero--compact">
+    <div class="neo-container">
+        <div class="neo-section-label">Discover our story</div>
+
+        <h1>
+            {% if salon %}
+                About <em>{{ salon.name }}.</em>
+            {% else %}
+                About <em>Royal Grooming &amp; Spa.</em>
+            {% endif %}
+        </h1>
+
+        <p>
+            {% if salon and salon.tagline %}
+                {{ salon.tagline }}
+            {% else %}
+                Where expert grooming meets relaxation, comfort, and personal care.
+            {% endif %}
+        </p>
+
+        <div class="neo-hero__cta">
+            <a href="{% url 'book_appointment' %}" class="neo-btn">
+                <span>Book an appointment</span>
+                <i class="fas fa-arrow-right"></i>
+            </a>
+            <a href="{% url 'services' %}" class="neo-btn neo-btn--ghost">
+                <span>View services</span>
+            </a>
+        </div>
+    </div>
+</section> -->
+
+
+<section class="neo-hero">
+    <div class="neo-container neo-hero__grid">
+        <div class="neo-hero__text">
+            <div class="neo-section-label">Discover our story</div>
+            <h1>
+                {% if salon %}
+                    About <em>{{ salon.name }}.</em>
+                {% else %}
+                    About <em>Royal Grooming &amp; Spa.</em>
+                {% endif %}
+            </h1>
+            <p>
+                {% if salon and salon.tagline %}
+                    {{ salon.tagline }}
+                {% else %}
+                    Where expert grooming meets relaxation, comfort, and personal care.
+                {% endif %}
+            </p>
+
+            <div class="neo-hero__cta">
+                <a href="{% url 'book_appointment' %}" class="neo-btn">
+                    <span>Reserve a chair</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+                <a href="{% url 'services' %}" class="neo-btn neo-btn--ghost">
+                    <span>Our services</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="neo-hero__media">
+            <img src="{% static 'img/hero-1.jpg' %}" alt="Barber shop atmosphere">
+        </div>
+    </div>
+</section>
+
+<!-- ========== OUR STORY ========== -->
+<section class="neo-section">
+    <div class="neo-container">
+        <div class="neo-about-story">
+
+            <!-- Image -->
+            <div class="neo-about-story__media">
+                    <img src="{{ salon.about_image.url }}"
+                         alt="{{ salon.name }} — About our salon"
+                         loading="lazy">
+                    <!-- <div class="neo-about-story__placeholder">
+                        <i class="fas fa-spa"></i>
+                        <strong>Our salon</strong>
+                        <span>Add an About image in your salon information settings.</span>
+                    </div> -->
+            </div>
+
+            <!-- Copy -->
+            <div class="neo-about-story__body">
+                <div class="neo-section-label">Who we are</div>
+                <h2>A place to <em>look good, feel good,</em> and unwind.</h2>
+
+                {% if salon and salon.description %}
+                    <p>{{ salon.description|linebreaksbr }}</p>
+                {% else %}
+                    <p>
+                        At Royal Grooming &amp; Spa, we believe that personal grooming
+                        is more than a routine. It is an opportunity to relax, refresh,
+                        and feel confident.
+                    </p>
+
+                    <p>
+                        Our goal is to create a welcoming environment where every
+                        client receives attentive service and a professional experience.
+                    </p>
+                {% endif %}
+
+                {% if salon and salon.tagline %}
+                    <p class="neo-about-story__tagline">
+                        <i class="fas fa-quote-left"></i>
+                        {{ salon.tagline }}
+                    </p>
+                {% endif %}
+
+                <a href="{% url 'services' %}" class="neo-textlink">
+                    Explore our services <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ========== OUR VALUES ========== -->
+<section class="neo-section">
+    <div class="neo-container">
+        <header class="neo-section-head neo-section-head--center">
+            <div class="neo-section-label" style="justify-content: center;">
+                The Royal experience
+            </div>
+            <h2>What makes us <em>different.</em></h2>
+            <p class="neo-muted" style="max-width: 620px; margin: 12px auto 0;">
+                Every visit should leave you feeling refreshed, confident, and well cared for.
+            </p>
+        </header>
+
+        <div class="neo-values-grid">
+            <article class="neo-value-card">
+                <div class="neo-value-card__icon">
+                    <i class="fas fa-award"></i>
+                </div>
+                <h3>Professional service</h3>
+                <p>
+                    We focus on careful workmanship, attention to detail,
+                    and service tailored to your needs.
+                </p>
+            </article>
+
+            <article class="neo-value-card">
+                <div class="neo-value-card__icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <h3>Client comfort</h3>
+                <p>
+                    We aim to provide a welcoming environment where you can
+                    relax and enjoy your grooming or spa experience.
+                </p>
+            </article>
+
+            <article class="neo-value-card">
+                <div class="neo-value-card__icon">
+                    <i class="fas fa-star"></i>
+                </div>
+                <h3>Personal attention</h3>
+                <p>
+                    We take your preferences seriously and strive to deliver
+                    a result that suits your style and needs.
+                </p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- ========== OUR TEAM ========== -->
+<section class="neo-section">
+    <div class="neo-container">
+        <header class="neo-section-head neo-section-head--center">
+            <div class="neo-section-label" style="justify-content: center;">
+                Meet the professionals
+            </div>
+            <h2>The <em>team.</em></h2>
+            <p class="neo-muted" style="max-width: 620px; margin: 12px auto 0;">
+                Get to know the people who help make your Royal Grooming &amp; Spa experience special.
+            </p>
+        </header>
+
+        <div class="neo-team-grid">
+            {% for member in team_members %}
+                <article class="neo-team-card">
+                    <div class="neo-team-card__photo">
+                        {% if member.profile_photo %}
+                            <img src="{{ member.profile_photo.url }}"
+                                 alt="{{ member.user.get_full_name|default:member.user.username }}"
+                                 loading="lazy">
+                        {% else %}
+                            <span class="neo-team-card__avatar">
+                                {{ member.user.first_name|slice:":1"|upper }}{{ member.user.last_name|slice:":1"|upper }}
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="neo-team-card__info">
+                        <span class="neo-team-card__role">
+                            {{ member.job_title|default:member.user.get_role_display }}
+                        </span>
+
+                        <h3 class="neo-team-card__name">
+                            {{ member.user.get_full_name }}
+                        </h3>
+
+                        {% if member.specialization %}
+                            <p class="neo-team-card__specialty">
+                                {{ member.specialization }}
+                            </p>
+                        {% endif %}
+
+                        {% if member.years_of_experience %}
+                            <p class="neo-team-card__specialty" style="color: var(--neon); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 6px;">
+                                <i class="fas fa-award" style="font-size: 0.7rem;"></i>
+                                {{ member.years_of_experience }} year{{ member.years_of_experience|pluralize }} of experience
+                            </p>
+                        {% endif %}
+                    </div>
+                </article>
+            {% empty %}
+                <div class="neo-empty" style="grid-column: 1 / -1;">
+                    <div class="neo-empty__icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>Team coming soon</h3>
+                    <p>Our team profiles will be available here soon.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ========== CTA ========== -->
+<section class="neo-section">
+    <div class="neo-container">
+        <div class="neo-cta">
+            <div class="neo-section-label" style="justify-content: center;">
+                Your next visit
+            </div>
+            <h2 class="neo-cta__headline">
+                Ready for the <em>Royal experience?</em>
+            </h2>
+            <p>
+                Explore our grooming and spa services, choose what works for you,
+                and book your next appointment.
+            </p>
+
+            <div class="neo-cta__actions">
+                <a href="{% url 'book_appointment' %}" class="neo-btn">
+                    <span>Book an appointment</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+                <a href="{% url 'services' %}" class="neo-btn neo-btn--ghost">
+                    <span>View services</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

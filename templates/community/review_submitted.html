@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Review Submitted — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+
+<section class="neo-section">
+    <div class="neo-container">
+        <div class="neo-panel neo-confirm neo-confirm--sage"
+             style="max-width: 720px; margin: 80px auto; flex-direction: column; text-align: center; gap: 24px;">
+
+            <div class="neo-confirm__icon" style="margin: 0 auto;">
+                <i class="fas fa-check"></i>
+            </div>
+
+            <div class="neo-section-label" style="justify-content: center;">
+                Thank you for your feedback
+            </div>
+
+            <h1 style="margin: 0;">
+                Your review has been <em>received.</em>
+            </h1>
+
+            <p class="neo-muted" style="max-width: 520px; margin: 0 auto; font-size: 1rem; line-height: 1.75;">
+                Thank you for taking the time to share your experience
+                with Royal Grooming &amp; Spa. Our team will review your
+                submission before it appears on our website.
+            </p>
+
+            <div class="neo-review-notice" style="max-width: 500px; margin: 0 auto;">
+                <i class="fas fa-clock"></i>
+                <span>Your review is currently awaiting approval.</span>
+            </div>
+
+            <div class="neo-form__submit" style="justify-content: center; padding-top: 8px; border: none;">
+                <a href="{% url 'community' %}" class="neo-btn">
+                    <span>Back to community</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

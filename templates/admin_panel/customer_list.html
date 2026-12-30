@@ -1,0 +1,336 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Customer Management — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+
+<section class="neo-workspace neo-customers">
+
+    <!-- HEADER -->
+    <header class="neo-workspace__head">
+        <div>
+            <span class="neo-eyebrow">Customer Directory</span>
+            <h1>Customer Management</h1>
+            <p>View, search and monitor customers registered with Royal Grooming &amp; Spa.</p>
+        </div>
+
+        <a href="{% url 'admin_dashboard' %}" class="neo-btn neo-btn--outline neo-btn--sm">
+            <i class="fas fa-arrow-left"></i>
+            <span>Back to Dashboard</span>
+        </a>
+    </header>
+
+
+    <!-- CUSTOMER OVERVIEW -->
+    <div class="neo-customers__section-label">
+        <span class="neo-section-label">Customer Overview</span>
+    </div>
+
+    <div class="neo-stats-grid neo-customers__stats">
+
+        <div class="neo-stat-card neo-stat-card--total">
+            <span class="neo-stat-card__label">
+                <i class="fas fa-users"></i> Total Customers
+            </span>
+            <strong class="neo-stat-card__value">{{ total_customers }}</strong>
+            <small class="neo-stat-card__hint">all registered</small>
+        </div>
+
+        <div class="neo-stat-card neo-stat-card--new">
+            <span class="neo-stat-card__label">
+                <i class="fas fa-user-plus"></i> New Customers
+            </span>
+            <strong class="neo-stat-card__value">{{ new_customers }}</strong>
+            <small class="neo-stat-card__hint">one appointment</small>
+        </div>
+
+        <div class="neo-stat-card neo-stat-card--returning">
+            <span class="neo-stat-card__label">
+                <i class="fas fa-user-check"></i> Returning
+            </span>
+            <strong class="neo-stat-card__value">{{ returning_customers }}</strong>
+            <small class="neo-stat-card__hint">more than one booking</small>
+        </div>
+
+        <div class="neo-stat-card neo-stat-card--no-bookings">
+            <span class="neo-stat-card__label">
+                <i class="fas fa-user-clock"></i> No Appointments
+            </span>
+            <strong class="neo-stat-card__value">{{ customers_without_appointments }}</strong>
+            <small class="neo-stat-card__hint">registered, no bookings</small>
+        </div>
+
+        <div class="neo-stat-card neo-stat-card--showing">
+            <span class="neo-stat-card__label">
+                <i class="fas fa-list"></i> Showing
+            </span>
+            <strong class="neo-stat-card__value">{{ filtered_count }}</strong>
+            <small class="neo-stat-card__hint">matching filters</small>
+        </div>
+
+    </div>
+
+
+    <!-- SEARCH AND FILTERS -->
+    <div class="neo-panel neo-customers__filter-panel">
+
+        <div class="neo-customers__filter-head">
+            <div class="neo-customers__filter-head-left">
+                <span class="neo-customers__filter-icon">
+                    <i class="fas fa-sliders-h"></i>
+                </span>
+                <div>
+                    <h2>Search &amp; Filter Customers</h2>
+                    <p>Find customers by name, email, phone number or appointment history.</p>
+                </div>
+            </div>
+
+            {% if search_query or selected_type %}
+                <span class="neo-customers__filter-active">
+                    <i class="fas fa-filter"></i>
+                    <span>Filters active</span>
+                </span>
+            {% else %}
+                <span class="neo-customers__filter-active neo-customers__filter-active--muted">
+                    <i class="fas fa-circle-info"></i>
+                    <span>No filters</span>
+                </span>
+            {% endif %}
+        </div>
+
+        <form method="GET" class="neo-customers__filter-form">
+
+            <div class="neo-customers__filter-fields">
+
+                <div class="neo-form-group neo-form-group--grow">
+                    <label for="search">Search Customers</label>
+                    <input
+                        type="text"
+                        id="search"
+                        name="q"
+                        value="{{ search_query }}"
+                        placeholder="Name, email or phone number..."
+                        class="neo-customers__input"
+                    >
+                </div>
+
+                <div class="neo-form-group">
+                    <label for="type">Customer Type</label>
+                    <select name="type" id="type" class="neo-customers__select">
+                        <option value="">All Customers</option>
+
+                        <option value="new"
+                            {% if selected_type == 'new' %}selected{% endif %}>
+                            New Customers
+                        </option>
+
+                        <option value="returning"
+                            {% if selected_type == 'returning' %}selected{% endif %}>
+                            Returning Customers
+                        </option>
+
+                        <option value="with_appointments"
+                            {% if selected_type == 'with_appointments' %}selected{% endif %}>
+                            With Appointments
+                        </option>
+
+                        <option value="without_appointments"
+                            {% if selected_type == 'without_appointments' %}selected{% endif %}>
+                            Without Appointments
+                        </option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="neo-customers__filter-actions">
+                <button type="submit" class="neo-btn neo-btn--sm neo-customers__apply">
+                    <i class="fas fa-search"></i>
+                    <span>Search Customers</span>
+                </button>
+
+                <a href="{% url 'customer_list' %}" class="neo-btn neo-btn--outline neo-btn--sm neo-customers__reset">
+                    <i class="fas fa-times"></i>
+                    <span>Clear Filters</span>
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- CUSTOMER TABLE -->
+    <div class="neo-panel neo-customers__table-panel">
+
+        <div class="neo-panel__head">
+            <div>
+                <h2>Registered Customers</h2>
+                <p class="neo-panel__sub">All customers matching the current filter.</p>
+            </div>
+            <span class="neo-customers__badge">
+                Showing {{ customers|length }} of {{ filtered_count }}
+            </span>
+        </div>
+
+        {% if customers %}
+
+            <div class="neo-table-wrapper">
+                <table class="neo-table neo-customers__table">
+
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Contact</th>
+                            <th class="is-num">Total</th>
+                            <th class="is-num">Completed</th>
+                            <th>Type</th>
+                            <th>Registered</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for customer in customers %}
+
+                            <tr>
+                                <td>
+                                    <div class="neo-customers__person">
+                                        <span class="neo-customers__avatar">
+                                            <i class="fas fa-user"></i>
+                                        </span>
+                                        <div class="neo-customers__person-info">
+                                            <a href="{% url 'customer_detail' customer.id %}"
+                                            class="neo-appointment-link">
+                                                <strong>{{ customer.full_name }}</strong>
+                                                <i class="fas fa-arrow-up-right-from-square"></i>
+                                            </a>
+                                            <small>
+                                                <i class="fas fa-envelope"></i>
+                                                {{ customer.email }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="neo-customers__contact">
+                                        <span class="neo-customers__contact-line">
+                                            <i class="fas fa-envelope"></i>
+                                            {{ customer.email }}
+                                        </span>
+                                        <span class="neo-customers__contact-line neo-customers__contact-line--muted">
+                                            <i class="fas fa-phone"></i>
+                                            {{ customer.phone_number }}
+                                        </span>
+                                    </div>
+                                </td>
+
+                                <td class="is-num">
+                                    <span class="neo-customers__count">
+                                        {{ customer.total_appointments }}
+                                    </span>
+                                </td>
+
+                                <td class="is-num">
+                                    {% if customer.completed_appointments %}
+                                        <span class="neo-reports__pill neo-reports__pill--completed">
+                                            {{ customer.completed_appointments }}
+                                        </span>
+                                    {% else %}
+                                        <span class="neo-customers__dash">—</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if customer.total_appointments > 1 %}
+                                        <span class="neo-customers__status neo-customers__status--returning">
+                                            <i class="fas fa-star"></i>
+                                            Returning
+                                        </span>
+                                    {% elif customer.total_appointments == 1 %}
+                                        <span class="neo-customers__status neo-customers__status--new">
+                                            <i class="fas fa-sparkles"></i>
+                                            New
+                                        </span>
+                                    {% else %}
+                                        <span class="neo-customers__status neo-customers__status--none">
+                                            <i class="fas fa-minus"></i>
+                                            No bookings
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <span class="neo-customers__date">
+                                        <i class="fas fa-calendar-day"></i>
+                                        {{ customer.created_at|date:"d M Y" }}
+                                    </span>
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+            <!-- PAGINATION -->
+            {% if page_obj.has_other_pages %}
+                <div class="neo-customers__pagination">
+
+                    <div class="neo-customers__pagination-info">
+                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    </div>
+
+                    <div class="neo-customers__pagination-actions">
+
+                        {% if page_obj.has_previous %}
+                            <a href="?q={{ search_query|urlencode }}&type={{ selected_type|urlencode }}&page={{ page_obj.previous_page_number }}"
+                               class="neo-customers__page-btn">
+                                <i class="fas fa-chevron-left"></i>
+                                <span>Previous</span>
+                            </a>
+                        {% else %}
+                            <span class="neo-customers__page-btn neo-customers__page-btn--disabled">
+                                <i class="fas fa-chevron-left"></i>
+                                <span>Previous</span>
+                            </span>
+                        {% endif %}
+
+                        {% if page_obj.has_next %}
+                            <a href="?q={{ search_query|urlencode }}&type={{ selected_type|urlencode }}&page={{ page_obj.next_page_number }}"
+                               class="neo-customers__page-btn neo-customers__page-btn--next">
+                                <span>Next</span>
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        {% else %}
+                            <span class="neo-customers__page-btn neo-customers__page-btn--disabled">
+                                <span>Next</span>
+                                <i class="fas fa-chevron-right"></i>
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+            {% endif %}
+
+        {% else %}
+
+            <div class="neo-empty-state">
+                <i class="fas fa-users-slash neo-empty-state__icon"></i>
+                <h3>No Customers Found</h3>
+                <p>
+                    No customers match your current search or filter.
+                    Customers registered through appointment bookings will appear here.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

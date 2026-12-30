@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% block title %}Add Service — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+<section class="neo-workspace">
+
+    <header class="neo-workspace__head">
+        <div>
+            <a href="{% url 'service_list' %}" class="neo-back">
+                <i class="fas fa-arrow-left"></i> Back to services
+            </a>
+            <div class="neo-section-label" style="margin-top: 16px;">New service</div>
+            <h1>Add a <em>service.</em></h1>
+            <p class="neo-muted">Create a new service for your salon.</p>
+        </div>
+    </header>
+
+    {% if messages %}
+        <div class="neo-toasts-inline">
+            {% for message in messages %}
+                <div class="neo-toast neo-toast--{{ message.tags|default:'info' }}">
+                    <span class="neo-toast__dot"></span>
+                    <span>{{ message }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data" class="neo-panel">
+        {% csrf_token %}
+
+        <!-- 01 Service information -->
+        <div class="neo-form__section">
+            <header class="neo-form__head">
+                <div class="neo-section-label">01 — Service information</div>
+                <p class="neo-muted">Define the service customers will see when booking.</p>
+            </header>
+
+            <div class="neo-form__grid">
+                <div class="neo-field">
+                    <label for="name">Service name</label>
+                    <input type="text" id="name" name="name" class="neo-input" placeholder="e.g. Classic Haircut" required>
+                </div>
+
+                <div class="neo-field">
+                    <label for="category">Category</label>
+                    <select id="category" name="category" class="neo-input" required>
+                        <option value="">Select category</option>
+                        {% for category in categories %}
+                            <option value="{{ category.id }}">{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <small class="neo-hint">
+                        <i class="fas fa-circle-info"></i>
+                        Only active categories can be selected.
+                    </small>
+                </div>
+
+                <div class="neo-field">
+                    <label for="price">Price (₦)</label>
+                    <input type="number" id="price" name="price" class="neo-input" min="0" step="0.01" placeholder="5000" required>
+                </div>
+
+                <div class="neo-field">
+                    <label for="duration_minutes">Duration</label>
+                    <select id="duration_minutes" name="duration_minutes" class="neo-input" required>
+                        <option value="">Select duration</option>
+                        <option value="15">15 minutes</option>
+                        <option value="30">30 minutes</option>
+                        <option value="45">45 minutes</option>
+                        <option value="60">1 hour</option>
+                        <option value="75">1 hour 15 minutes</option>
+                        <option value="90">1 hour 30 minutes</option>
+                        <option value="120">2 hours</option>
+                        <option value="150">2 hours 30 minutes</option>
+                        <option value="180">3 hours</option>
+                        <option value="240">4 hours</option>
+                    </select>
+                    <small class="neo-hint">
+                        <i class="fas fa-circle-info"></i>
+                        Determines how long the appointment blocks a staff member's schedule.
+                    </small>
+                </div>
+
+                <div class="neo-field neo-field--full">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" class="neo-input" rows="6" placeholder="Describe what this service includes..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- 02 Presentation -->
+        <div class="neo-form__section">
+            <header class="neo-form__head">
+                <div class="neo-section-label">02 — Presentation</div>
+                <p class="neo-muted">Add an image displayed on the public services page.</p>
+            </header>
+
+            <div class="neo-photo-editor">
+                <div class="neo-photo-editor__preview" data-photo-preview>
+                    <span class="neo-avatar neo-avatar--xl"><i class="fas fa-image"></i></span>
+                </div>
+
+                <div class="neo-photo-editor__upload">
+                    <label for="image" class="neo-upload-trigger">
+                        <span class="neo-upload-trigger__icon"><i class="fas fa-cloud-arrow-up"></i></span>
+                        <span class="neo-upload-trigger__text">
+                            <strong>Choose an image</strong>
+                            <small>JPG or PNG · high quality works best</small>
+                        </span>
+                    </label>
+                    <input type="file" id="image" name="image" accept="image/*" data-photo-input hidden>
+                </div>
+            </div>
+        </div>
+
+        <div class="neo-form__submit">
+            <a href="{% url 'service_list' %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                <span>Cancel</span>
+            </a>
+            <button type="submit" class="neo-btn">
+                <span>Create service</span>
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </form>
+
+</section>
+
+<script>
+    (function () {
+        const input = document.querySelector('[data-photo-input]');
+        const preview = document.querySelector('[data-photo-preview]');
+        if (!input || !preview) return;
+
+        input.addEventListener('change', function () {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            preview.innerHTML = '<img src="' + url + '" alt="Preview">';
+        });
+    })();
+</script>
+{% endblock %}

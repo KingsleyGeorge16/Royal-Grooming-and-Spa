@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+<section class="neo-workspace neo-workspace--narrow">
+
+    <!-- ===== Header ===== -->
+    <header class="neo-workspace__head">
+        <div>
+            <a href="{% url 'staff_profile' %}" class="neo-back">
+                <i class="fas fa-arrow-left"></i> Back to profile
+            </a>
+            <div class="neo-section-label" style="margin-top: 16px;">Staff profile</div>
+            <h1>Edit <em>profile.</em></h1>
+            <p class="neo-muted">
+                Update the personal information shown on your staff profile.
+            </p>
+        </div>
+    </header>
+
+    <!-- ===== 00 Profile photo (separate form) ===== -->
+    <div class="neo-panel" style="margin-bottom: 24px;">
+        <header class="neo-panel__head">
+            <div>
+                <div class="neo-section-label">00 — Profile photo</div>
+                <h2 class="neo-h3">Profile picture</h2>
+            </div>
+        </header>
+
+        <div class="neo-photo-editor">
+
+            <!-- Preview -->
+            <div class="neo-photo-editor__preview" data-photo-preview>
+                {% if staff.profile_photo %}
+                    <img src="{{ staff.profile_photo.url }}"
+                         alt="{{ staff.user.get_full_name }}">
+                {% else %}
+                    <span class="neo-avatar neo-avatar--xl">
+                        {{ staff.user.first_name|first|upper }}{{ staff.user.last_name|first|upper }}
+                    </span>
+                {% endif %}
+            </div>
+
+            <!-- Upload + Remove -->
+            <div class="neo-photo-editor__upload">
+
+                <p class="neo-muted" style="margin-bottom: 16px;">
+                    Use a clear photo of yourself. JPG, PNG, and WebP images up to 5 MB are supported.
+                </p>
+
+                <form method="POST"
+                      action="{% url 'staff_profile_photo' %}"
+                      enctype="multipart/form-data"
+                      class="neo-form"
+                      id="photoUploadForm">
+
+                    {% csrf_token %}
+
+                    <label for="profile-photo-input" class="neo-upload-trigger">
+                        <span class="neo-upload-trigger__icon">
+                            <i class="fas fa-cloud-arrow-up"></i>
+                        </span>
+                        <span class="neo-upload-trigger__text">
+                            <strong>
+                                {% if staff.profile_photo %}
+                                    Choose a new photo
+                                {% else %}
+                                    Choose a photo
+                                {% endif %}
+                            </strong>
+                            <small id="profile-photo-name">No file selected</small>
+                        </span>
+                    </label>
+                    <input type="file"
+                           id="profile-photo-input"
+                           name="profile_photo"
+                           accept="image/jpeg,image/png,image/webp"
+                           data-photo-input
+                           hidden>
+
+                    <div class="neo-photo-editor__actions">
+                        <button type="submit" class="neo-btn neo-btn--sm">
+                            <i class="fas fa-upload"></i>
+                            <span>
+                                {% if staff.profile_photo %}
+                                    Replace photo
+                                {% else %}
+                                    Upload photo
+                                {% endif %}
+                            </span>
+                        </button>
+
+                        {% if staff.profile_photo %}
+                            <button type="submit"
+                                    form="photoRemoveForm"
+                                    class="neo-btn neo-btn--danger neo-btn--sm"
+                                    onclick="return confirm('Are you sure you want to remove your profile photo?');">
+                                <i class="fas fa-trash"></i>
+                                <span>Remove</span>
+                            </button>
+                        {% endif %}
+                    </div>
+                </form>
+
+                {% if staff.profile_photo %}
+                    <form method="POST"
+                          action="{% url 'staff_profile_photo_remove' %}"
+                          id="photoRemoveForm"
+                          style="display: none;">
+                        {% csrf_token %}
+                    </form>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Main edit form ===== -->
+    <form method="post" enctype="multipart/form-data" class="neo-panel">
+        {% csrf_token %}
+
+        <!-- ===== 01 Personal information ===== -->
+        <div class="neo-form__section">
+            <header class="neo-form__head">
+                <div class="neo-section-label">01 — Personal</div>
+                <p class="neo-muted">Basic details about you.</p>
+            </header>
+
+            <div class="neo-form__grid">
+                <div class="neo-field">
+                    <label for="first_name">First name</label>
+                    <input type="text" id="first_name" name="first_name"
+                           class="neo-input"
+                           value="{{ staff.user.first_name }}" required>
+                </div>
+
+                <div class="neo-field">
+                    <label for="last_name">Last name</label>
+                    <input type="text" id="last_name" name="last_name"
+                           class="neo-input"
+                           value="{{ staff.user.last_name }}" required>
+                </div>
+
+                <div class="neo-field">
+                    <label for="phone_number">Phone number</label>
+                    <input type="tel" id="phone_number" name="phone_number"
+                           class="neo-input"
+                           value="{{ staff.user.phone_number }}"
+                           placeholder="08012345678">
+                </div>
+
+                <div class="neo-field">
+                    <label for="email_display">Email address</label>
+                    <input type="email" id="email_display"
+                           class="neo-input"
+                           value="{{ staff.user.email }}"
+                           disabled>
+                    <small class="neo-hint">
+                        <i class="fas fa-lock"></i>
+                        Contact the salon owner to change your email address.
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 02 Professional information ===== -->
+        <div class="neo-form__section">
+            <header class="neo-form__head">
+                <div class="neo-section-label">02 — Professional</div>
+                <p class="neo-muted">Public-facing details customers will see.</p>
+            </header>
+
+            <div class="neo-form__grid">
+                <div class="neo-field neo-field--full">
+                    <label for="specialization">Specialization</label>
+                    <input type="text" id="specialization" name="specialization"
+                           class="neo-input"
+                           value="{{ staff.specialization }}"
+                           placeholder="e.g. Skin fades, beard grooming">
+                </div>
+
+                <div class="neo-field neo-field--full">
+                    <label for="bio">Biography</label>
+                    <textarea id="bio" name="bio" class="neo-input" rows="7"
+                              placeholder="Tell customers a little about yourself...">{{ staff.bio }}</textarea>
+                    <small class="neo-hint">
+                        <i class="fas fa-circle-info"></i>
+                        Shown on your public staff profile. Keep it concise.
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 03 Managed by owner (read-only) ===== -->
+        <div class="neo-form__section">
+            <header class="neo-form__head">
+                <div class="neo-section-label">03 — Managed by owner</div>
+                <p class="neo-muted">
+                    These settings can only be changed by the salon owner or administrator.
+                </p>
+            </header>
+
+            <div class="neo-form__grid">
+                <div class="neo-field">
+                    <label for="role_display">Role</label>
+                    <input type="text" id="role_display"
+                           class="neo-input neo-input--readonly"
+                           value="{{ staff.user.get_role_display }}"
+                           readonly tabindex="-1">
+                </div>
+
+                <div class="neo-field">
+                    <label for="job_title_display">Job title</label>
+                    <input type="text" id="job_title_display"
+                           class="neo-input neo-input--readonly"
+                           value="{{ staff.job_title|default:'Not specified' }}"
+                           readonly tabindex="-1">
+                </div>
+
+                <div class="neo-field">
+                    <label for="experience_display">Years of experience</label>
+                    <input type="text" id="experience_display"
+                           class="neo-input neo-input--readonly"
+                           value="{{ staff.years_of_experience }} year{{ staff.years_of_experience|pluralize }}"
+                           readonly tabindex="-1">
+                </div>
+
+                <div class="neo-field">
+                    <label for="availability_display">Availability</label>
+                    <input type="text" id="availability_display"
+                           class="neo-input neo-input--readonly"
+                           value="{% if staff.is_available %}Available{% else %}Unavailable{% endif %}"
+                           readonly tabindex="-1">
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Submit ===== -->
+        <div class="neo-form__submit">
+            <a href="{% url 'staff_profile' %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                <span>Cancel</span>
+            </a>
+            <button type="submit" class="neo-btn">
+                <i class="fas fa-circle-check"></i>
+                <span>Save changes</span>
+            </button>
+        </div>
+
+    </form>
+
+</section>
+
+<!-- ===== Live file-name preview + photo preview ===== -->
+<script>
+    (function () {
+        const input      = document.querySelector('[data-photo-input]');
+        const preview    = document.querySelector('[data-photo-preview]');
+        const nameLabel  = document.getElementById('profile-photo-name');
+
+        if (!input) return;
+
+        input.addEventListener('change', function () {
+            const file = input.files && input.files[0];
+
+            if (!file) {
+                if (nameLabel) nameLabel.textContent = 'No file selected';
+                return;
+            }
+
+            // Update the filename label
+            if (nameLabel) nameLabel.textContent = file.name;
+
+            // Live preview
+            if (preview) {
+                const url = URL.createObjectURL(file);
+                preview.innerHTML = '<img src="' + url + '" alt="Preview">';
+            }
+        });
+    })();
+</script>
+
+<script>
+    const photoInput = document.getElementById('profile-photo-input');
+    const photoName = document.getElementById('profile-photo-name');
+
+    if (photoInput) {
+        photoInput.addEventListener('change', function () {
+
+            if (this.files.length > 0) {
+                photoName.textContent = this.files[0].name;
+            } else {
+                photoName.textContent = 'No file selected';
+            }
+
+        });
+    }
+</script>
+{% endblock %}

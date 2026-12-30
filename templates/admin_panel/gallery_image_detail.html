@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}Gallery Image Details — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+<section class="neo-workspace">
+
+    <!-- ===== Header ===== -->
+    <header class="neo-workspace__head">
+        <div>
+            <a href="{% url 'gallery_image_list' %}" class="neo-back">
+                <i class="fas fa-arrow-left"></i> Back to gallery
+            </a>
+            <div class="neo-section-label" style="margin-top: 16px;">Image details</div>
+            <h1>{{ gallery_image.title|default:"Untitled image" }}</h1>
+            <p class="neo-muted">
+                Uploaded {{ gallery_image.created_at|date:"F d, Y · g:i A" }}
+            </p>
+        </div>
+
+        <div class="neo-workspace__actions">
+            <a href="{% url 'gallery_image_edit' gallery_image.id %}" class="neo-btn neo-btn--sm">
+                <i class="fas fa-pen"></i>
+                <span>Edit image</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- ===== Detail layout ===== -->
+    <div class="neo-grid-2">
+
+        <!-- Image -->
+        <div class="neo-panel neo-panel--media">
+            {% if gallery_image.image %}
+                <img src="{{ gallery_image.image.url }}" alt="{{ gallery_image.title }}">
+            {% else %}
+                <div class="neo-service-image--placeholder">
+                    <i class="fas fa-image"></i>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Info -->
+        <div class="neo-panel">
+            <div class="neo-service-head">
+                {% if gallery_image.category %}
+                    <span class="neo-pill">{{ gallery_image.category.name }}</span>
+                {% else %}
+                    <span class="neo-pill">Uncategorized</span>
+                {% endif %}
+
+                {% if gallery_image.is_active %}
+                    <span class="neo-badge neo-badge--on">
+                        <span class="neo-dot neo-dot--on"></span> Published
+                    </span>
+                {% else %}
+                    <span class="neo-badge neo-badge--off">
+                        <span class="neo-dot neo-dot--off"></span> Unpublished
+                    </span>
+                {% endif %}
+
+                {% if gallery_image.is_featured %}
+                    <span class="neo-badge neo-badge--on">
+                        <i class="fas fa-star"></i> Featured
+                    </span>
+                {% endif %}
+            </div>
+
+            <dl class="neo-dl neo-dl--stack" style="margin-top: 20px;">
+                <div>
+                    <dt>Title</dt>
+                    <dd>{{ gallery_image.title|default:"Untitled image" }}</dd>
+                </div>
+                <div>
+                    <dt>Category</dt>
+                    <dd>
+                        {% if gallery_image.category %}
+                            {{ gallery_image.category.name }}
+                        {% else %}
+                            <span class="neo-muted">Uncategorized</span>
+                        {% endif %}
+                    </dd>
+                </div>
+                <div>
+                    <dt>Date uploaded</dt>
+                    <dd>{{ gallery_image.created_at|date:"F d, Y · g:i A" }}</dd>
+                </div>
+            </dl>
+
+            <div class="neo-staff-bio">
+                <div class="neo-section-label">Description</div>
+                {% if gallery_image.description %}
+                    <p>{{ gallery_image.description|linebreaksbr }}</p>
+                {% else %}
+                    <p class="neo-muted">No description provided.</p>
+                {% endif %}
+            </div>
+
+            <div class="neo-action-stack" style="margin-top: 24px;">
+                <a href="{% url 'gallery_image_edit' gallery_image.id %}" class="neo-btn neo-btn--sm">
+                    <i class="fas fa-pen"></i>
+                    <span>Edit image</span>
+                </a>
+
+                <form method="POST" action="{% url 'gallery_image_toggle_status' gallery_image.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="neo-btn neo-btn--{% if gallery_image.is_active %}warn{% else %}sage{% endif %} neo-btn--sm" style="width: 100%;">
+                        <i class="fas fa-{% if gallery_image.is_active %}ban{% else %}circle-check{% endif %}"></i>
+                        <span>
+                            {% if gallery_image.is_active %}Unpublish{% else %}Publish{% endif %}
+                        </span>
+                    </button>
+                </form>
+
+                <form method="POST"
+                      action="{% url 'gallery_image_delete' gallery_image.id %}"
+                      onsubmit="return confirm('Permanently delete this gallery image? This cannot be undone.');">
+                    {% csrf_token %}
+                    <button type="submit" class="neo-btn neo-btn--danger neo-btn--sm" style="width: 100%;">
+                        <i class="fas fa-trash"></i>
+                        <span>Delete image</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</section>
+{% endblock %}

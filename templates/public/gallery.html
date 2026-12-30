@@ -1,0 +1,647 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    Gallery — {% if salon %}{{ salon.name }}{% else %}Royal Grooming & Spa{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+    /* =========================================
+    GALLERY LIGHTBOX
+    ========================================= */
+
+    .neo-gallery-open {
+        position: relative;
+        display: block;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        border: none;
+        background: transparent;
+        cursor: zoom-in;
+        overflow: hidden;
+    }
+
+    .neo-gallery-open img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .neo-gallery-open:hover img {
+        transform: scale(1.07);
+    }
+
+    .neo-gallery-zoom {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(10, 15, 25, 0.35);
+        color: #fff;
+        font-size: 25px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .neo-gallery-open:hover .neo-gallery-zoom,
+    .neo-gallery-open:focus-visible .neo-gallery-zoom {
+        opacity: 1;
+    }
+
+    /* Lightbox overlay */
+
+    .neo-lightbox[hidden] {
+        display: none !important;
+    }
+
+    .neo-lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 60px 90px;
+        background: rgba(5, 8, 15, 0.96);
+        backdrop-filter: blur(8px);
+    }
+
+    .neo-lightbox__content {
+        width: 100%;
+        max-width: 1100px;
+        max-height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .neo-lightbox__image-wrap {
+        width: 100%;
+        height: 75vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .neo-lightbox__image-wrap img {
+        display: block;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        border-radius: 8px;
+        box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    .neo-lightbox__caption {
+        width: 100%;
+        max-width: 800px;
+        padding: 20px 10px 0;
+        text-align: center;
+        color: #fff;
+    }
+
+    .neo-lightbox__caption h3 {
+        margin: 0 0 8px;
+        color: #d8b36a;
+        font-size: 21px;
+    }
+
+    .neo-lightbox__caption p {
+        margin: 0;
+        color: rgba(255, 255, 255, 0.75);
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .neo-lightbox__caption span {
+        display: block;
+        margin-top: 10px;
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 12px;
+    }
+
+    /* Close button */
+
+    .neo-lightbox__close {
+        position: absolute;
+        top: 25px;
+        right: 30px;
+        width: 45px;
+        height: 45px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+        font-size: 22px;
+        cursor: pointer;
+        transition: 0.3s ease;
+    }
+
+    .neo-lightbox__close:hover {
+        background: #d8b36a;
+        color: #111;
+    }
+
+    /* Previous and next buttons */
+
+    .neo-lightbox__nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 48px;
+        height: 48px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+        font-size: 18px;
+        cursor: pointer;
+        transition: 0.3s ease;
+    }
+
+    .neo-lightbox__nav:hover {
+        background: #d8b36a;
+        color: #111;
+    }
+
+    .neo-lightbox__prev {
+        left: 25px;
+    }
+
+    .neo-lightbox__next {
+        right: 25px;
+    }
+
+    .neo-lightbox button:focus-visible {
+        outline: 2px solid #d8b36a;
+        outline-offset: 4px;
+    }
+
+    /* Mobile */
+
+    @media (max-width: 768px) {
+        .neo-lightbox {
+            padding: 65px 15px 30px;
+        }
+
+        .neo-lightbox__image-wrap {
+            height: 65vh;
+        }
+
+        .neo-lightbox__close {
+            top: 12px;
+            right: 15px;
+        }
+
+        .neo-lightbox__nav {
+            top: auto;
+            bottom: 20px;
+            transform: none;
+            width: 42px;
+            height: 42px;
+        }
+
+        .neo-lightbox__prev {
+            left: 20px;
+        }
+
+        .neo-lightbox__next {
+            right: 20px;
+        }
+
+        .neo-lightbox__caption {
+            padding-top: 12px;
+            padding-bottom: 45px;
+        }
+
+        .neo-lightbox__caption h3 {
+            font-size: 17px;
+        }
+
+        .neo-lightbox__caption p {
+            font-size: 13px;
+        }
+    }
+
+</style>
+
+<!-- ========== HERO ========== -->
+<!-- <section class="neo-hero neo-hero--compact">
+    <div class="neo-container">
+        <div class="neo-section-label">Our work &amp; experience</div>
+
+        <h1>Our <em>gallery.</em></h1>
+
+        <p>
+            {% if salon and salon.description %}
+                Discover the craftsmanship, care and relaxing experiences
+                that make {{ salon.name }} special.
+            {% else %}
+                Explore our grooming transformations, professional services
+                and relaxing spa experiences.
+            {% endif %}
+        </p>
+
+        <div class="neo-hero__cta">
+            <a href="{% url 'book_appointment' %}" class="neo-btn">
+                <span>Book an appointment</span>
+                <i class="fas fa-arrow-right"></i>
+            </a>
+            <a href="{% url 'services' %}" class="neo-btn neo-btn--ghost">
+                <span>View services</span>
+            </a>
+        </div>
+    </div>
+</section> -->
+
+<section class="neo-hero">
+    <div class="neo-container neo-hero__grid">
+        <div class="neo-hero__text">
+            <div class="neo-section-label">Our work &amp; experience</div>
+            <h1>Our <em>gallery.</em></h1>
+            <p>
+                {% if salon and salon.description %}
+                    Discover the craftsmanship, care and relaxing experiences
+                    that make {{ salon.name }} special.
+                {% else %}
+                    Explore our grooming transformations, professional services
+                    and relaxing spa experiences.
+                {% endif %}
+            </p>
+
+            <div class="neo-hero__cta">
+                <a href="{% url 'book_appointment' %}" class="neo-btn">
+                    <span>Book an appointment</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+                <a href="{% url 'services' %}" class="neo-btn neo-btn--ghost">
+                    <span>View services</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="neo-hero__media">
+            <img src="{% static 'img/gallery.jpg' %}" alt="Barber shop atmosphere">
+        </div>
+    </div>
+</section>
+
+<!-- ========== GALLERY ========== -->
+<section class="neo-section">
+    <div class="neo-container">
+
+        <!-- Intro -->
+        <header class="neo-section-head neo-section-head--center">
+            <div class="neo-section-label" style="justify-content: center;">
+                A look inside
+            </div>
+            <h2>Moments worth <em>sharing.</em></h2>
+            <p class="neo-muted" style="max-width: 640px; margin: 12px auto 0;">
+                Take a look at our work, our space and the experiences we
+                create for our clients.
+            </p>
+        </header>
+
+        <!-- Filters -->
+        <nav class="neo-filter-pills" aria-label="Filter gallery by category">
+            <a href="{% url 'gallery' %}"
+               class="neo-filter-pill {% if not selected_category %}is-active{% endif %}"
+               {% if not selected_category %}aria-current="page"{% endif %}>
+                <i class="fas fa-images"></i>
+                <span>All photos</span>
+            </a>
+
+            {% for category in categories %}
+                <a href="{% url 'gallery' %}?category={{ category.id }}"
+                   class="neo-filter-pill {% if selected_category == category.id|stringformat:'s' %}is-active{% endif %}"
+                   {% if selected_category == category.id|stringformat:'s' %}aria-current="page"{% endif %}>
+                    <i class="fas fa-tag"></i>
+                    <span>{{ category.name }}</span>
+                </a>
+            {% endfor %}
+        </nav>
+
+        <!-- Grid -->
+        {% if gallery_images %}
+            <div class="neo-gallery-page-grid">
+                {% for item in gallery_images %}
+                    <article class="neo-gallery-page-card">
+
+                        <div class="neo-gallery-page-card__image">
+                            {% if item.image %}
+                                <button
+                                    type="button"
+                                    class="neo-gallery-open"
+                                    data-image="{{ item.image.url }}"
+                                    data-title="{{ item.title|default:'Royal Grooming & Spa' }}"
+                                    data-description="{{ item.description }}"
+                                    aria-label="View {{ item.title|default:'gallery image' }}">
+                        
+                                    <img
+                                        src="{{ item.image.url }}"
+                                        alt="{{ item.title|default:item.description|default:'Royal Grooming & Spa gallery image' }}"
+                                        loading="lazy">
+                        
+                                    <span class="neo-gallery-zoom">
+                                        <i class="fas fa-expand-alt"></i>
+                                    </span>
+                                </button>
+                            {% else %}
+                                <div class="neo-gallery-page-card__placeholder">
+                                    <i class="fas fa-image"></i>
+                                    <span>Image coming soon</span>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="neo-gallery-page-card__body">
+                            {% if item.category %}
+                                <span class="neo-tag neo-tag--role">
+                                    {{ item.category.name }}
+                                </span>
+                            {% endif %}
+
+                            <h3 class="neo-gallery-page-card__title">
+                                {{ item.title }}
+                            </h3>
+
+                            {% if item.description %}
+                                <p class="neo-gallery-page-card__desc">
+                                    {{ item.description }}
+                                </p>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <!-- Empty state -->
+            <div class="neo-panel">
+                <div class="neo-empty">
+                    <div class="neo-empty__icon">
+                        <i class="fas fa-camera"></i>
+                    </div>
+                    <h3>
+                        {% if selected_category %}
+                            Nothing in this category yet
+                        {% else %}
+                            Gallery coming soon
+                        {% endif %}
+                    </h3>
+                    <p>
+                        {% if selected_category %}
+                            There are currently no photos in this category.
+                            Try viewing all photos instead.
+                        {% else %}
+                            We're preparing our gallery. Please check back soon
+                            to see our work and services.
+                        {% endif %}
+                    </p>
+
+                    {% if selected_category %}
+                        <a href="{% url 'gallery' %}" class="neo-btn neo-btn--sm" style="margin-top: 12px;">
+                            <i class="fas fa-images"></i>
+                            <span>View all photos</span>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+
+    </div>
+</section>
+
+<!-- ========== CTA ========== -->
+<section class="neo-section">
+    <div class="neo-container">
+        <div class="neo-cta">
+            <div class="neo-section-label" style="justify-content: center;">
+                Your next visit
+            </div>
+            <h2 class="neo-cta__headline">
+                Ready for your own <em>transformation?</em>
+            </h2>
+            <p>
+                Let our team help you look and feel your best.
+                Book your next visit with Royal Grooming &amp; Spa.
+            </p>
+
+            <div class="neo-cta__actions">
+                <a href="{% url 'book_appointment' %}" class="neo-btn">
+                    <span>Book an appointment</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+                <a href="{% url 'services' %}" class="neo-btn neo-btn--ghost">
+                    <span>Explore our services</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== GALLERY LIGHTBOX ========== -->
+<div
+    class="neo-lightbox"
+    id="galleryLightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Gallery image preview"
+    aria-hidden="true"
+    hidden>
+
+    <button
+        type="button"
+        class="neo-lightbox__close"
+        id="lightboxClose"
+        aria-label="Close image preview">
+        <i class="fas fa-times"></i>
+    </button>
+
+    <button
+        type="button"
+        class="neo-lightbox__nav neo-lightbox__prev"
+        id="lightboxPrev"
+        aria-label="Previous image">
+        <i class="fas fa-chevron-left"></i>
+    </button>
+
+    <div class="neo-lightbox__content">
+
+        <div class="neo-lightbox__image-wrap">
+            <img
+                src=""
+                alt=""
+                id="lightboxImage">
+        </div>
+
+        <div class="neo-lightbox__caption">
+            <h3 id="lightboxTitle"></h3>
+            <p id="lightboxDescription"></p>
+            <span id="lightboxCounter"></span>
+        </div>
+
+    </div>
+
+    <button
+        type="button"
+        class="neo-lightbox__nav neo-lightbox__next"
+        id="lightboxNext"
+        aria-label="Next image">
+        <i class="fas fa-chevron-right"></i>
+    </button>
+
+</div>
+
+
+<script>
+
+    document.addEventListener('DOMContentLoaded', function () {
+
+    const lightbox = document.getElementById('galleryLightbox');
+    const lightboxImage = document.getElementById('lightboxImage');
+    const lightboxTitle = document.getElementById('lightboxTitle');
+    const lightboxDescription = document.getElementById('lightboxDescription');
+    const lightboxCounter = document.getElementById('lightboxCounter');
+
+    const closeButton = document.getElementById('lightboxClose');
+    const prevButton = document.getElementById('lightboxPrev');
+    const nextButton = document.getElementById('lightboxNext');
+
+    const galleryButtons = Array.from(
+        document.querySelectorAll('.neo-gallery-open')
+    );
+
+    if (!lightbox || galleryButtons.length === 0) {
+        return;
+    }
+
+    let currentIndex = 0;
+    let previousBodyOverflow = '';
+
+    function updateLightbox() {
+
+        const selectedImage = galleryButtons[currentIndex];
+
+        const imageUrl = selectedImage.dataset.image;
+        const title = selectedImage.dataset.title;
+        const description = selectedImage.dataset.description;
+
+        lightboxImage.src = imageUrl;
+        lightboxImage.alt = title || 'Gallery image';
+
+        lightboxTitle.textContent = title || '';
+        lightboxDescription.textContent = description || '';
+
+        lightboxCounter.textContent =
+            `${currentIndex + 1} / ${galleryButtons.length}`;
+
+        prevButton.disabled = galleryButtons.length <= 1;
+        nextButton.disabled = galleryButtons.length <= 1;
+    }
+
+    function openLightbox(index) {
+
+        currentIndex = index;
+
+        updateLightbox();
+
+        previousBodyOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+
+        lightbox.hidden = false;
+        lightbox.setAttribute('aria-hidden', 'false');
+
+        closeButton.focus();
+    }
+
+    function closeLightbox() {
+
+        lightbox.hidden = true;
+        lightbox.setAttribute('aria-hidden', 'true');
+
+        lightboxImage.src = '';
+        document.body.style.overflow = previousBodyOverflow;
+
+        galleryButtons[currentIndex].focus();
+    }
+
+    function showNextImage() {
+
+        currentIndex =
+            (currentIndex + 1) % galleryButtons.length;
+
+        updateLightbox();
+    }
+
+    function showPreviousImage() {
+
+        currentIndex =
+            (currentIndex - 1 + galleryButtons.length)
+            % galleryButtons.length;
+
+        updateLightbox();
+    }
+
+    // Open selected gallery image
+
+    galleryButtons.forEach(function (button, index) {
+
+        button.addEventListener('click', function () {
+            openLightbox(index);
+        });
+
+    });
+
+    // Close lightbox
+
+    closeButton.addEventListener('click', closeLightbox);
+
+    // Navigate images
+
+    nextButton.addEventListener('click', showNextImage);
+    prevButton.addEventListener('click', showPreviousImage);
+
+    // Close when clicking the dark background
+
+    lightbox.addEventListener('click', function (event) {
+
+        if (event.target === lightbox) {
+            closeLightbox();
+        }
+
+    });
+
+    // Keyboard controls
+
+    document.addEventListener('keydown', function (event) {
+
+        if (lightbox.hidden) {
+            return;
+        }
+
+        if (event.key === 'Escape') {
+            closeLightbox();
+        }
+
+        if (event.key === 'ArrowRight') {
+            showNextImage();
+        }
+
+        if (event.key === 'ArrowLeft') {
+            showPreviousImage();
+        }
+
+    });
+
+    });
+
+</script>
+
+{% endblock %}

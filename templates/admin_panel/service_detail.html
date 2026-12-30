@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}{{ service.name }} — Service{% endblock %}
+
+{% block content %}
+<section class="neo-workspace">
+
+    <header class="neo-workspace__head">
+        <div>
+            <a href="{% url 'service_list' %}" class="neo-back">
+                <i class="fas fa-arrow-left"></i> Back to services
+            </a>
+            <div class="neo-section-label" style="margin-top: 16px;">Service details</div>
+            <h1>{{ service.name }}</h1>
+            <p class="neo-muted">View and manage this salon service.</p>
+        </div>
+        <a href="{% url 'service_edit' service.id %}" class="neo-btn neo-btn--sm">
+            <i class="fas fa-pen"></i>
+            <span>Edit service</span>
+        </a>
+    </header>
+
+    <div class="neo-grid-2">
+
+        <!-- Image card -->
+        <div class="neo-panel neo-panel--media">
+            {% if service.image %}
+                <img src="{{ service.image.url }}" alt="{{ service.name }}" class="neo-service-image">
+            {% else %}
+                <div class="neo-service-image neo-service-image--placeholder">
+                    <span>{{ service.name|first|upper }}</span>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Info card -->
+        <div class="neo-panel">
+            <div class="neo-service-head">
+                <span class="neo-pill">{{ service.category.name }}</span>
+                {% if service.is_active and service.category.is_active %}
+                    <span class="neo-badge neo-badge--on">
+                        <span class="neo-dot neo-dot--on"></span> Active
+                    </span>
+                {% else %}
+                    <span class="neo-badge neo-badge--off">
+                        <span class="neo-dot neo-dot--off"></span> Inactive
+                    </span>
+                {% endif %}
+            </div>
+
+            <h2 class="neo-h3" style="margin-top: 8px;">{{ service.name }}</h2>
+
+            <div class="neo-service-price">
+                <span>Service price</span>
+                <strong>₦{{ service.price|floatformat:2 }}</strong>
+            </div>
+
+            <dl class="neo-dl neo-dl--stack">
+                <div>
+                    <dt>Duration</dt>
+                    <dd>{{ service.duration_minutes }} minutes</dd>
+                </div>
+                <div>
+                    <dt>Category</dt>
+                    <dd>{{ service.category.name }}</dd>
+                </div>
+            </dl>
+
+            <div class="neo-staff-bio">
+                <div class="neo-section-label">Description</div>
+                {% if service.description %}
+                    <p>{{ service.description|linebreaksbr }}</p>
+                {% else %}
+                    <p class="neo-muted">No description has been added.</p>
+                {% endif %}
+            </div>
+
+            <div class="neo-action-stack" style="margin-top: 24px;">
+                <a href="{% url 'service_edit' service.id %}" class="neo-btn neo-btn--sm">
+                    <i class="fas fa-pen"></i>
+                    <span>Edit service</span>
+                </a>
+
+                {% if service.is_active %}
+                    <a href="{% url 'service_deactivate' service.id %}" class="neo-btn neo-btn--warn neo-btn--sm">
+                        <i class="fas fa-ban"></i>
+                        <span>Deactivate</span>
+                    </a>
+                {% else %}
+                    <a href="{% url 'service_reactivate' service.id %}" class="neo-btn neo-btn--sage neo-btn--sm">
+                        <i class="fas fa-circle-check"></i>
+                        <span>Reactivate</span>
+                    </a>
+                {% endif %}
+
+                <a href="{% url 'service_delete' service.id %}" class="neo-btn neo-btn--danger neo-btn--sm">
+                    <i class="fas fa-trash"></i>
+                    <span>Delete service</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+</section>
+{% endblock %}

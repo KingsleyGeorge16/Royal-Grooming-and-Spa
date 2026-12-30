@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+
+{% block title %}Customer Messages — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+<section class="neo-workspace">
+
+    <!-- ===== Header ===== -->
+    <header class="neo-workspace__head">
+        <div>
+            <div class="neo-section-label">Inbox</div>
+            <h1>Customer <em>messages.</em></h1>
+            <p class="neo-muted">
+                View and manage enquiries submitted through your contact page.
+            </p>
+        </div>
+        <div class="neo-workspace__actions">
+            <a href="{% url 'admin_dashboard' %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                <i class="fas fa-arrow-left"></i>
+                <span>Dashboard</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- ===== Stats ===== -->
+    <section class="neo-stats">
+        <div class="neo-stat">
+            <span class="neo-stat__k">Total</span>
+            <strong class="neo-stat__v">{{ total_messages }}</strong>
+            <span class="neo-stat__l">message{{ total_messages|pluralize }}</span>
+        </div>
+
+        <div class="neo-stat {% if unread_messages_count %}neo-stat--accent{% endif %}">
+            <span class="neo-stat__k">Unread</span>
+            <strong class="neo-stat__v">{{ unread_messages_count }}</strong>
+            <span class="neo-stat__l">needs attention</span>
+        </div>
+
+        <div class="neo-stat">
+            <span class="neo-stat__k">Read</span>
+            <strong class="neo-stat__v">{{ read_messages_count }}</strong>
+            <span class="neo-stat__l">already seen</span>
+        </div>
+
+        <div class="neo-stat">
+            <span class="neo-stat__k">Replied</span>
+            <strong class="neo-stat__v">{{ replied_messages_count }}</strong>
+            <span class="neo-stat__l">responded</span>
+        </div>
+    </section>
+
+    <!-- ===== Filter bar ===== -->
+    <section class="neo-panel">
+        <header class="neo-panel__head">
+            <div>
+                <div class="neo-section-label">Filter</div>
+                <h2 class="neo-h3">Inbox</h2>
+            </div>
+            <span class="neo-pill">
+                {% if selected_status %}
+                    {{ selected_status|title }}
+                {% else %}
+                    All messages
+                {% endif %}
+            </span>
+        </header>
+
+        <nav class="neo-filter-pils" aria-label="Filter messages">
+            <a href="{% url 'contact_message_list' %}"
+               class="neo-filter-pill {% if not selected_status %}is-active{% endif %}">
+                <i class="fas fa-inbox"></i>
+                <span>All</span>
+            </a>
+            <a href="{% url 'contact_message_list' %}?status=UNREAD"
+               class="neo-filter-pill {% if selected_status == 'UNREAD' %}is-active{% endif %}">
+                <i class="fas fa-envelope"></i>
+                <span>Unread</span>
+            </a>
+            <a href="{% url 'contact_message_list' %}?status=READ"
+               class="neo-filter-pill {% if selected_status == 'READ' %}is-active{% endif %}">
+                <i class="fas fa-envelope-open"></i>
+                <span>Read</span>
+            </a>
+            <a href="{% url 'contact_message_list' %}?status=REPLIED"
+               class="neo-filter-pill {% if selected_status == 'REPLIED' %}is-active{% endif %}">
+                <i class="fas fa-reply"></i>
+                <span>Replied</span>
+            </a>
+        </nav>
+    </section>
+
+    <!-- ===== Message list ===== -->
+    {% if customer_messages %}
+        <section class="neo-message-list">
+            {% for customer_message in customer_messages %}
+                <a href="{% url 'contact_message_detail' customer_message.id %}"
+                   class="neo-message-card {% if customer_message.status == 'UNREAD' %}is-unread{% endif %}">
+
+                    <div class="neo-message-card__icon">
+                        <i class="fas fa-{% if customer_message.status == 'UNREAD' %}envelope{% elif customer_message.status == 'READ' %}envelope-open{% else %}reply{% endif %}"></i>
+                    </div>
+
+                    <div class="neo-message-card__body">
+                        <div class="neo-message-card__top">
+                            <strong>{{ customer_message.name }}</strong>
+                            <span class="neo-status neo-status--{{ customer_message.status|lower }}">
+                                {{ customer_message.get_status_display }}
+                            </span>
+                        </div>
+
+                        <div class="neo-message-card__subject">
+                            {{ customer_message.subject }}
+                        </div>
+
+                        <div class="neo-message-card__preview">
+                            {{ customer_message.message|truncatechars:180 }}
+                        </div>
+
+                        <div class="neo-message-card__meta">
+                            <span><i class="fas fa-envelope"></i> {{ customer_message.email }}</span>
+                            {% if customer_message.phone %}
+                                <span><i class="fas fa-phone"></i> {{ customer_message.phone }}</span>
+                            {% endif %}
+                            <span><i class="fas fa-clock"></i> {{ customer_message.created_at|date:"M d, Y · g:i A" }}</span>
+                        </div>
+                    </div>
+
+                    <div class="neo-message-card__arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+            {% endfor %}
+        </section>
+    {% else %}
+        <section class="neo-panel">
+            <div class="neo-empty">
+                <div class="neo-empty__icon">
+                    <i class="fas fa-inbox"></i>
+                </div>
+                <h3>No messages found</h3>
+                <p>
+                    {% if selected_status %}
+                        There are no messages in this category.
+                    {% else %}
+                        Customer enquiries submitted through your contact page will appear here.
+                    {% endif %}
+                </p>
+                {% if selected_status %}
+                    <a href="{% url 'contact_message_list' %}" class="neo-btn neo-btn--sm" style="margin-top: 12px;">
+                        <i class="fas fa-list"></i>
+                        <span>View all messages</span>
+                    </a>
+                {% endif %}
+            </div>
+        </section>
+    {% endif %}
+
+</section>
+{% endblock %}

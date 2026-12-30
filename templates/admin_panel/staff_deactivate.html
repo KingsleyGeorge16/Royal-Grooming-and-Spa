@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Deactivate {{ staff.user.get_full_name }} — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+<section class="neo-workspace neo-workspace--narrow">
+
+    <a href="{% url 'staff_detail' staff.id %}" class="neo-back">
+        <i class="fas fa-arrow-left"></i> Back to profile
+    </a>
+
+    <div class="neo-confirm neo-confirm--warn">
+        <div class="neo-confirm__icon"><i class="fas fa-exclamation"></i></div>
+
+        <div class="neo-confirm__body">
+            <div class="neo-section-label">Account action</div>
+            <h1>Deactivate <em>{{ staff.user.get_full_name }}?</em></h1>
+
+            <p class="neo-muted">
+                This will prevent <strong>{{ staff.user.get_full_name }}</strong>
+                from signing into the staff portal and receiving new appointments.
+                Their profile, schedule and appointment history will remain intact.
+            </p>
+
+            <div class="neo-confirm__panel">
+                <div class="neo-section-label">What will happen</div>
+                <ul class="neo-confirm__list">
+                    <li>Staff login will be disabled</li>
+                    <li>They will no longer be considered active staff</li>
+                    <li>They will be unavailable for new bookings</li>
+                    <li>Previous appointment records stay preserved</li>
+                </ul>
+            </div>
+
+            <form method="POST" class="neo-confirm__actions">
+                {% csrf_token %}
+                <a href="{% url 'staff_detail' staff.id %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                    <span>Cancel</span>
+                </a>
+                <button type="submit" class="neo-btn neo-btn--warn">
+                    <i class="fas fa-ban"></i>
+                    <span>Deactivate staff</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+</section>
+{% endblock %}

@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% block title %}Edit {{ service.name }} — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+<section class="neo-workspace">
+
+    <header class="neo-workspace__head">
+        <div>
+            <a href="{% url 'service_detail' service.id %}" class="neo-back">
+                <i class="fas fa-arrow-left"></i> Back to service
+            </a>
+            <div class="neo-section-label" style="margin-top: 16px;">Editing</div>
+            <h1>{{ service.name }}</h1>
+            <p class="neo-muted">Update the details customers see when booking.</p>
+        </div>
+    </header>
+
+    {% if messages %}
+        <div class="neo-toasts-inline">
+            {% for message in messages %}
+                <div class="neo-toast neo-toast--{{ message.tags|default:'info' }}">
+                    <span class="neo-toast__dot"></span>
+                    <span>{{ message }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data" class="neo-panel">
+        {% csrf_token %}
+
+        <!-- 01 Service information -->
+        <div class="neo-form__section">
+            <header class="neo-form__head">
+                <div class="neo-section-label">01 — Service information</div>
+                <p class="neo-muted">Update the details customers see when booking.</p>
+            </header>
+
+            <div class="neo-form__grid">
+                <div class="neo-field">
+                    <label for="name">Service name</label>
+                    <input type="text" id="name" name="name" class="neo-input" value="{{ service.name }}" required>
+                </div>
+
+                <div class="neo-field">
+                    <label for="category">Category</label>
+                    <select id="category" name="category" class="neo-input" required>
+                        {% for category in categories %}
+                            <option value="{{ category.id }}" {% if service.category.id == category.id %}selected{% endif %}>
+                                {{ category.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    {% if not service.category.is_active %}
+                        <small class="neo-hint neo-hint--warn">
+                            <i class="fas fa-triangle-exclamation"></i>
+                            The current category is inactive. Reactivate it before making this service available.
+                        </small>
+                    {% endif %}
+                </div>
+
+                <div class="neo-field">
+                    <label for="price">Price (₦)</label>
+                    <input type="number" id="price" name="price" class="neo-input" value="{{ service.price }}" min="0" step="0.01" required>
+                </div>
+
+                <div class="neo-field">
+                    <label for="duration_minutes">Duration</label>
+                    <select id="duration_minutes" name="duration_minutes" class="neo-input" required>
+                        <option value="15" {% if service.duration_minutes == 15 %}selected{% endif %}>15 minutes</option>
+                        <option value="30" {% if service.duration_minutes == 30 %}selected{% endif %}>30 minutes</option>
+                        <option value="45" {% if service.duration_minutes == 45 %}selected{% endif %}>45 minutes</option>
+                        <option value="60" {% if service.duration_minutes == 60 %}selected{% endif %}>1 hour</option>
+                        <option value="75" {% if service.duration_minutes == 75 %}selected{% endif %}>1 hour 15 minutes</option>
+                        <option value="90" {% if service.duration_minutes == 90 %}selected{% endif %}>1 hour 30 minutes</option>
+                        <option value="120" {% if service.duration_minutes == 120 %}selected{% endif %}>2 hours</option>
+                        <option value="150" {% if service.duration_minutes == 150 %}selected{% endif %}>2 hours 30 minutes</option>
+                        <option value="180" {% if service.duration_minutes == 180 %}selected{% endif %}>3 hours</option>
+                        <option value="240" {% if service.duration_minutes == 240 %}selected{% endif %}>4 hours</option>
+                    </select>
+                </div>
+
+                <div class="neo-field neo-field--full">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" class="neo-input" rows="6">{{ service.description }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- 02 Presentation -->
+        <div class="neo-form__section">
+            <header class="neo-form__head">
+                <div class="neo-section-label">02 — Presentation</div>
+                <p class="neo-muted">Replace or remove the current service image.</p>
+            </header>
+
+            <div class="neo-photo-editor">
+                <div class="neo-photo-editor__preview" data-photo-preview>
+                    {% if service.image %}
+                        <img src="{{ service.image.url }}" alt="{{ service.name }}">
+                    {% else %}
+                        <span class="neo-avatar neo-avatar--xl"><i class="fas fa-image"></i></span>
+                    {% endif %}
+                </div>
+
+                <div class="neo-photo-editor__upload">
+                    <label for="image" class="neo-upload-trigger">
+                        <span class="neo-upload-trigger__icon"><i class="fas fa-cloud-arrow-up"></i></span>
+                        <span class="neo-upload-trigger__text">
+                            <strong>{% if service.image %}Replace image{% else %}Choose an image{% endif %}</strong>
+                            <small>JPG or PNG · high quality works best</small>
+                        </span>
+                    </label>
+                    <input type="file" id="image" name="image" accept="image/*" data-photo-input hidden>
+
+                    {% if service.image %}
+                        <label class="neo-checkbox" style="margin-top: 16px;">
+                            <input type="checkbox" name="remove_image">
+                            <span class="neo-checkbox__box"></span>
+                            <span class="neo-checkbox__label">Remove current image</span>
+                        </label>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="neo-form__submit">
+            <a href="{% url 'service_detail' service.id %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                <span>Cancel</span>
+            </a>
+            <button type="submit" class="neo-btn">
+                <span>Save changes</span>
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </form>
+
+</section>
+
+<script>
+    (function () {
+        const input = document.querySelector('[data-photo-input]');
+        const preview = document.querySelector('[data-photo-preview]');
+        if (!input || !preview) return;
+
+        input.addEventListener('change', function () {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            preview.innerHTML = '<img src="' + url + '" alt="Preview">';
+        });
+    })();
+</script>
+{% endblock %}

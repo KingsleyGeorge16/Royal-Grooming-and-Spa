@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Reactivate {{ staff.user.get_full_name }} — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+<section class="neo-workspace neo-workspace--narrow">
+
+    <a href="{% url 'staff_detail' staff.id %}" class="neo-back">
+        <i class="fas fa-arrow-left"></i> Back to profile
+    </a>
+
+    <div class="neo-confirm neo-confirm--sage">
+        <div class="neo-confirm__icon"><i class="fas fa-check"></i></div>
+
+        <div class="neo-confirm__body">
+            <div class="neo-section-label">Account action</div>
+            <h1>Reactivate <em>{{ staff.user.get_full_name }}?</em></h1>
+
+            <p class="neo-muted">
+                This will restore their account access and make them
+                eligible for appointments according to their schedule.
+            </p>
+
+            <div class="neo-confirm__panel">
+                <div class="neo-section-label">What will happen</div>
+                <ul class="neo-confirm__list">
+                    <li>Staff login will be restored</li>
+                    <li>Their account will become active again</li>
+                    <li>They will become eligible for new appointments</li>
+                    <li>Their existing schedule will be preserved</li>
+                </ul>
+            </div>
+
+            <form method="POST" class="neo-confirm__actions">
+                {% csrf_token %}
+                <a href="{% url 'staff_detail' staff.id %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                    <span>Cancel</span>
+                </a>
+                <button type="submit" class="neo-btn neo-btn--sage">
+                    <i class="fas fa-circle-check"></i>
+                    <span>Reactivate staff</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+</section>
+{% endblock %}

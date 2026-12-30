@@ -1,0 +1,686 @@
+{% extends 'base.html' %}
+{% block title %}Book an Appointment — NOIR{% endblock %}
+
+{% block content %}
+
+<section class="neo-booking">
+
+    <!-- ===== Header ===== -->
+    <header class="neo-booking__head">
+        <div class="neo-section-label">Appointments</div>
+        <h1>Book your <em>appointment.</em></h1>
+        <p class="neo-muted">
+            Choose your service, preferred time and available professional.
+            We'll take care of the rest.
+        </p>
+    </header>
+
+    <div class="neo-booking__layout">
+
+        <!-- ===== FORM ===== -->
+        <div class="neo-panel neo-booking__form">
+
+            <form method="POST" id="bookingForm">
+                {% csrf_token %}
+
+                <!-- ---------- 01 CUSTOMER ---------- -->
+                <div class="neo-form__section">
+                    <header class="neo-form__head">
+                        <div class="neo-section-label">
+                            <span class="neo-step">01</span> Your details
+                        </div>
+                        <p class="neo-muted">Tell us how we can reach you.</p>
+                    </header>
+
+                    <div class="neo-form__grid">
+                        <div class="neo-field">
+                            <label for="customer_name">Full name</label>
+                            <input type="text" name="customer_name" id="customer_name" class="neo-input" placeholder="Your full name" required>
+                        </div>
+
+                        <div class="neo-field">
+                            <label for="customer_phone">Phone number</label>
+                            <input type="tel" name="customer_phone" id="customer_phone" class="neo-input" placeholder="08012345678" required>
+                        </div>
+
+                        <div class="neo-field neo-field--full">
+                            <label for="customer_email">Email address</label>
+                            <input type="email" name="customer_email" id="customer_email" class="neo-input" placeholder="you@example.com" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ---------- 02 SERVICE ---------- -->
+                <div class="neo-form__section">
+                    <header class="neo-form__head">
+                        <div class="neo-section-label">
+                            <span class="neo-step">02</span> Choose your service
+                        </div>
+                        <p class="neo-muted">Select a category and service.</p>
+                    </header>
+
+                    <div class="neo-form__grid">
+                        <div class="neo-field">
+                            <label for="category">Service category</label>
+                            <select name="category" id="category" class="neo-input" required>
+                                <option value="">Select category</option>
+                                {% for category in categories %}
+                                    <option
+                                        value="{{ category.id }}"
+                                        {% if selected_category_id == category.id|stringformat:"s" %}
+                                            selected
+                                        {% endif %}
+                                    >
+                                        {{ category.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="neo-field">
+                            <label for="service">Service</label>
+                            <select name="service" id="service" class="neo-input" required disabled>
+                                <option value="">Select a category first</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Selected service preview -->
+                    <div class="neo-service-preview" id="servicePreview" hidden>
+                        <div class="neo-service-preview__item">
+                            <span>Selected service</span>
+                            <strong id="selectedServiceName"></strong>
+                        </div>
+                        <div class="neo-service-preview__item">
+                            <span>Duration</span>
+                            <strong id="selectedServiceDuration"></strong>
+                        </div>
+                        <div class="neo-service-preview__item">
+                            <span>Appointment price</span>
+                            <strong id="selectedServicePrice" class="neo-service-preview__price"></strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ---------- 03 DATE / TIME ---------- -->
+                <div class="neo-form__section">
+                    <header class="neo-form__head">
+                        <div class="neo-section-label">
+                            <span class="neo-step">03</span> Choose your time
+                        </div>
+                        <p class="neo-muted">Available professionals will appear automatically.</p>
+                    </header>
+
+                    <div class="neo-form__grid">
+                        <div class="neo-field">
+                            <label for="appointment_date">Date</label>
+                            <input type="date" name="appointment_date" id="appointment_date" class="neo-input" required>
+                        </div>
+
+                        <div class="neo-field">
+                            <label for="start_time">Time</label>
+                            <input type="time" name="start_time" id="start_time" class="neo-input" required>
+                        </div>
+                    </div>
+
+                    <div class="neo-availability" id="availabilityMessage"></div>
+                </div>
+
+                <!-- ---------- 04 STAFF ---------- -->
+                <div class="neo-form__section">
+                    <header class="neo-form__head">
+                        <div class="neo-section-label">
+                            <span class="neo-step">04</span> Choose your professional
+                        </div>
+                        <p class="neo-muted">Only professionals available for your selected time are shown.</p>
+                    </header>
+
+                    <div class="neo-staff-selection" id="staffSelection">
+                        <div class="neo-empty neo-empty--sm">
+                            <div class="neo-empty__icon"><i class="fas fa-user-clock"></i></div>
+                            <p>Select a service, date and time first.</p>
+                        </div>
+                    </div>
+
+                    <input type="hidden" name="staff" id="selectedStaff" value="">
+                </div>
+
+                <!-- ---------- 05 LOCATION ---------- -->
+                <div class="neo-form__section">
+                    <header class="neo-form__head">
+                        <div class="neo-section-label">
+                            <span class="neo-step">05</span> Where would you like your service?
+                        </div>
+                        <p class="neo-muted">Choose in-shop or home service.</p>
+                    </header>
+
+                    <div class="neo-choice-grid">
+                        <label class="neo-choice">
+                            <input type="radio" name="location" value="IN_SHOP" required>
+                            <span class="neo-choice__inner">
+                                <span class="neo-choice__icon"><i class="fas fa-store"></i></span>
+                                <span class="neo-choice__text">
+                                    <strong>In-shop</strong>
+                                    <small>Visit our salon.</small>
+                                </span>
+                            </span>
+                        </label>
+
+                        <label class="neo-choice">
+                            <input type="radio" name="location" value="HOME_SERVICE" required>
+                            <span class="neo-choice__inner">
+                                <span class="neo-choice__icon"><i class="fas fa-house"></i></span>
+                                <span class="neo-choice__text">
+                                    <strong>Home service</strong>
+                                    <small>We come to you.</small>
+                                </span>
+                            </span>
+                        </label>
+                    </div>
+
+                    <div class="neo-home-fields" id="homeServiceFields" hidden>
+                        <div class="neo-field">
+                            <label for="home_address">Home address</label>
+                            <textarea name="home_address" id="home_address" class="neo-input" rows="3" placeholder="Enter your full address"></textarea>
+                        </div>
+
+                        <div class="neo-field">
+                            <label for="additional_directions">Additional directions</label>
+                            <textarea name="additional_directions" id="additional_directions" class="neo-input" rows="3" placeholder="Landmarks or directions that will help us find you"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ---------- 06 PAYMENT ---------- -->
+                <div class="neo-form__section">
+                    <header class="neo-form__head">
+                        <div class="neo-section-label">
+                            <span class="neo-step">06</span> Payment method
+                        </div>
+                        <p class="neo-muted">Payment for cash and bank transfer is made after the service.</p>
+                    </header>
+
+                    <div class="neo-choice-grid neo-choice-grid--3">
+                        <label class="neo-choice">
+                            <input type="radio" name="payment_method" value="CASH" required>
+                            <span class="neo-choice__inner">
+                                <span class="neo-choice__icon"><i class="fas fa-money-bill-wave"></i></span>
+                                <span class="neo-choice__text">
+                                    <strong>Cash</strong>
+                                    <small>Pay after your service.</small>
+                                </span>
+                            </span>
+                        </label>
+
+                        <label class="neo-choice">
+                            <input type="radio" name="payment_method" value="BANK_TRANSFER" required>
+                            <span class="neo-choice__inner">
+                                <span class="neo-choice__icon"><i class="fas fa-building"></i></span>
+                                <span class="neo-choice__text">
+                                    <strong>Bank transfer</strong>
+                                    <small>Pay after your service.</small>
+                                </span>
+                            </span>
+                        </label>
+
+                        <label class="neo-choice">
+                            <input type="radio" name="payment_method" value="Card Payment" required>
+                            <span class="neo-choice__inner">
+                                <span class="neo-choice__icon"><i class="fas fa-credit-card"></i></span>
+                                <span class="neo-choice__text">
+                                    <strong>Card payment</strong>
+                                    <small>Pay securely with your card.</small>
+                                </span>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- ---------- Submit ---------- -->
+                <div class="neo-form__submit">
+                    <p class="neo-hint">
+                        <i class="fas fa-circle-info"></i>
+                        Your request will be reviewed and confirmed by the salon.
+                    </p>
+                    <button type="submit" class="neo-btn" id="bookingSubmit">
+                        <span>Request appointment</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ===== SUMMARY ===== -->
+        <aside class="neo-panel neo-booking__summary">
+            <div class="neo-section-label">Your booking</div>
+            <h2 class="neo-h3">Appointment summary</h2>
+
+            <dl class="neo-summary">
+                <div>
+                    <dt>Service</dt>
+                    <dd id="summaryService">Not selected</dd>
+                </div>
+                <div>
+                    <dt>Date</dt>
+                    <dd id="summaryDate">Not selected</dd>
+                </div>
+                <div>
+                    <dt>Time</dt>
+                    <dd id="summaryTime">Not selected</dd>
+                </div>
+                <div>
+                    <dt>Professional</dt>
+                    <dd id="summaryStaff">No preference</dd>
+                </div>
+            </dl>
+
+            <div class="neo-summary-note">
+                <div class="neo-section-label">
+                    <i class="fas fa-lightbulb"></i> Good to know
+                </div>
+                <p>
+                    Your appointment is initially submitted as a request.
+                    The salon can confirm it after reviewing the booking.
+                </p>
+            </div>
+        </aside>
+
+    </div>
+</section>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+    const categorySelect = document.getElementById('category');
+    const serviceSelect = document.getElementById('service');
+
+    const appointmentDate = document.getElementById('appointment_date');
+    const startTime = document.getElementById('start_time');
+
+    const staffSelection = document.getElementById('staffSelection');
+    const selectedStaff = document.getElementById('selectedStaff');
+
+    const availabilityMessage = document.getElementById('availabilityMessage');
+
+    const servicePreview = document.getElementById('servicePreview');
+
+    const homeServiceFields = document.getElementById('homeServiceFields');
+
+    const bookingForm = document.getElementById('bookingForm');
+
+    const bookingSubmit = document.getElementById('bookingSubmit');
+
+
+    /* ---------- Minimum appointment date ---------- */
+    const today = new Date();
+    const todayString = today.toISOString().split('T')[0];
+    appointmentDate.min = todayString;
+
+
+    // -----------------------------------
+    // APPOINTMENT PRICE CALCULATION
+    // -----------------------------------
+
+    function getSelectedLocation() {
+        return document.querySelector(
+            'input[name="location"]:checked'
+        )?.value || 'IN_SHOP';
+    }
+
+    function updateServicePrice() {
+        const option = serviceSelect.options[serviceSelect.selectedIndex];
+
+        if (!serviceSelect.value || !option.dataset.price) {
+            return;
+        }
+
+        const originalPrice = Number(option.dataset.price);
+
+        const finalPrice = getSelectedLocation() === 'HOME_SERVICE'
+            ? originalPrice * 2
+            : originalPrice;
+
+        document.getElementById('selectedServicePrice').textContent =
+            `₦${finalPrice.toLocaleString('en-NG')}`;
+    }
+
+
+    /* ---------- Load services ---------- */
+    categorySelect.addEventListener('change', function () {
+        const categoryId = this.value;
+
+        serviceSelect.innerHTML = '<option value="">Loading services...</option>';
+        serviceSelect.disabled = true;
+        servicePreview.hidden = true;
+
+        if (!categoryId) {
+            serviceSelect.innerHTML = '<option value="">Select a category first</option>';
+            return;
+        }
+
+        fetch(`{% url 'services_by_category' %}?category_id=${categoryId}`)
+            .then(response => response.json())
+            .then(data => {
+                serviceSelect.innerHTML = '<option value="">Select a service</option>';
+
+                data.services.forEach(service => {
+                    const option = document.createElement('option');
+                    option.value = service.id;
+                    option.textContent = `${service.name} — ₦${Number(service.price).toLocaleString()}`;
+                    option.dataset.price = service.price;
+                    option.dataset.duration = service.duration;
+                    option.dataset.name = service.name;
+                    serviceSelect.appendChild(option);
+                });
+
+                serviceSelect.disabled = data.services.length === 0;
+
+                if (data.services.length === 0) {
+                    serviceSelect.innerHTML = '<option value="">No active services available</option>';
+                }
+            })
+            .catch(() => {
+                serviceSelect.innerHTML = '<option value="">Unable to load services</option>';
+            });
+    });
+
+
+    /* ---------- Service selected ---------- */
+    serviceSelect.addEventListener('change', function () {
+        const option = this.options[this.selectedIndex];
+
+        if (!this.value) {
+            servicePreview.hidden = true;
+            document.getElementById('summaryService').textContent = 'Not selected';
+            return;
+        }
+
+        const name = option.dataset.name;
+        const duration = option.dataset.duration;
+
+        document.getElementById('selectedServiceName').textContent = name;
+
+        document.getElementById('selectedServiceDuration').textContent =
+            `${duration} minutes`;
+
+        document.getElementById('summaryService').textContent = name;
+
+        servicePreview.hidden = false;
+
+        // Calculate the correct price based on location.
+        updateServicePrice();
+
+        loadAvailableStaff();
+    });
+
+
+    /* ---------- Date / time changes ---------- */
+    appointmentDate.addEventListener('change', loadAvailableStaff);
+    startTime.addEventListener('change', loadAvailableStaff);
+
+
+    /* ---------- Available staff ---------- */
+    function loadAvailableStaff() {
+        const serviceId = serviceSelect.value;
+        const date = appointmentDate.value;
+        const time = startTime.value;
+
+        selectedStaff.value = '';
+        document.getElementById('summaryStaff').textContent = 'No preference';
+
+        if (!serviceId || !date || !time) {
+            staffSelection.innerHTML = `
+                <div class="neo-empty neo-empty--sm">
+                    <div class="neo-empty__icon"><i class="fas fa-user-clock"></i></div>
+                    <p>Select a service, date and time first.</p>
+                </div>
+            `;
+            availabilityMessage.textContent = '';
+            availabilityMessage.className = 'neo-availability';
+            return;
+        }
+
+        availabilityMessage.textContent = 'Checking availability...';
+        availabilityMessage.className = 'neo-availability is-loading';
+
+        staffSelection.innerHTML = `
+            <div class="neo-staff-loading">
+                <i class="fas fa-spinner fa-spin"></i>
+                <span>Checking available professionals...</span>
+            </div>
+        `;
+
+        fetch(`{% url 'available_staff' %}?service_id=${serviceId}&date=${date}&time=${time}`)
+            .then(response => response.json())
+            .then(data => {
+                staffSelection.innerHTML = '';
+
+                if (!data.staff.length) {
+                    availabilityMessage.textContent = 'No professional is available for this time. Please choose another time.';
+                    availabilityMessage.className = 'neo-availability is-error';
+
+                    staffSelection.innerHTML = `
+                        <div class="neo-empty neo-empty--sm">
+                            <div class="neo-empty__icon"><i class="fas fa-user-slash"></i></div>
+                            <p>No available professional for this time.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                availabilityMessage.textContent = `${data.staff.length} professional${data.staff.length > 1 ? 's' : ''} available.`;
+                availabilityMessage.className = 'neo-availability is-ok';
+
+                data.staff.forEach(staff => {
+                    const card = document.createElement('label');
+                    card.className = 'neo-staff-option';
+
+                    card.innerHTML = `
+                        <input type="radio" name="staff_choice" value="${staff.id}">
+                        <span class="neo-staff-option__inner">
+                            ${
+                                staff.photo
+                                    ? `<img src="${staff.photo}" alt="${staff.name}" class="neo-staff-option__photo">`
+                                    : `<span class="neo-staff-option__avatar">${staff.name.charAt(0).toUpperCase()}</span>`
+                            }
+                            <span class="neo-staff-option__text">
+                                <strong>${staff.name}</strong>
+                                <small>${staff.job_title || staff.role}</small>
+                            </span>
+                            <span class="neo-staff-option__check"><i class="fas fa-check"></i></span>
+                        </span>
+                    `;
+
+                    staffSelection.appendChild(card);
+
+                    const radio = card.querySelector('input');
+                    radio.addEventListener('change', function () {
+                        selectedStaff.value = this.value;
+                        document.getElementById('summaryStaff').textContent = staff.name;
+                    });
+                });
+            })
+            .catch(() => {
+                staffSelection.innerHTML = `
+                    <div class="neo-empty neo-empty--sm">
+                        <div class="neo-empty__icon"><i class="fas fa-triangle-exclamation"></i></div>
+                        <p>We couldn't check availability. Please try again.</p>
+                    </div>
+                `;
+                availabilityMessage.textContent = '';
+                availabilityMessage.className = 'neo-availability';
+            });
+    }
+
+
+    /* ---------- Location ---------- */
+    const locationInputs = document.querySelectorAll('input[name="location"]');
+
+    function toggleHomeServiceFields() {
+        const selectedLocation = document.querySelector(
+            'input[name="location"]:checked'
+        )?.value;
+
+        const isHomeService = selectedLocation === 'HOME_SERVICE';
+
+        homeServiceFields.hidden = !isHomeService;
+
+        const homeAddressField = document.getElementById('home_address');
+        homeAddressField.required = isHomeService;
+
+        if (!isHomeService) {
+            // Clear previously entered address so it isn't submitted
+            homeAddressField.value = '';
+            document.getElementById('additional_directions').value = '';
+        }
+
+        // Update the displayed appointment price
+        updateServicePrice();
+    }
+
+    locationInputs.forEach(input => {
+        input.addEventListener('change', toggleHomeServiceFields);
+    });
+
+    // Sync on initial load — important when the form is redisplayed
+    // with a pre-selected location after a validation error.
+    toggleHomeServiceFields();
+
+
+    /* ---------- Summary: date / time ---------- */
+    appointmentDate.addEventListener('change', function () {
+        if (!this.value) return;
+
+        const date = new Date(`${this.value}T00:00:00`);
+        document.getElementById('summaryDate').textContent =
+            date.toLocaleDateString(undefined, {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+            });
+    });
+
+    startTime.addEventListener('change', function () {
+        if (!this.value) return;
+
+        const [hours, minutes] = this.value.split(':');
+        const date = new Date();
+        date.setHours(hours, minutes);
+
+        document.getElementById('summaryTime').textContent =
+            date.toLocaleTimeString(undefined, {
+                hour: 'numeric',
+                minute: '2-digit',
+            });
+    });
+
+
+    /* ---------- Prevent submit when no staff is available ---------- */
+    bookingForm.addEventListener('submit', function (event) {
+        if (
+            serviceSelect.value &&
+            appointmentDate.value &&
+            startTime.value &&
+            !staffSelection.querySelector('input[name="staff_choice"]')
+        ) {
+            event.preventDefault();
+            alert('There is no available professional for this time. Please choose another time.');
+            return;
+        }
+
+        bookingSubmit.disabled = true;
+        bookingSubmit.innerHTML = `
+            <span>Submitting appointment...</span>
+            <i class="fas fa-spinner fa-spin"></i>
+        `;
+    });
+</script>
+
+<script>
+    /* ---------- Load services ---------- */
+
+function loadServices(categoryId, preselectedServiceId = '') {
+    serviceSelect.innerHTML =
+        '<option value="">Loading services...</option>';
+
+    serviceSelect.disabled = true;
+    servicePreview.hidden = true;
+
+    if (!categoryId) {
+        serviceSelect.innerHTML =
+            '<option value="">Select a category first</option>';
+        return;
+    }
+
+    fetch(
+        `{% url 'services_by_category' %}?category_id=${encodeURIComponent(categoryId)}`
+    )
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Unable to load services.');
+            }
+
+            return response.json();
+        })
+        .then(data => {
+            serviceSelect.innerHTML =
+                '<option value="">Select a service</option>';
+
+            data.services.forEach(service => {
+                const option = document.createElement('option');
+
+                option.value = service.id;
+                option.textContent =
+                    `${service.name} — ₦${Number(service.price).toLocaleString()}`;
+
+                option.dataset.price = service.price;
+                option.dataset.duration = service.duration;
+                option.dataset.name = service.name;
+
+                serviceSelect.appendChild(option);
+            });
+
+            serviceSelect.disabled = data.services.length === 0;
+
+            if (data.services.length === 0) {
+                serviceSelect.innerHTML =
+                    '<option value="">No active services available</option>';
+                return;
+            }
+
+            // Select the requested service after options have loaded.
+            const matchingService = data.services.find(
+                service => String(service.id) === String(preselectedServiceId)
+            );
+
+            if (matchingService) {
+                serviceSelect.value = String(matchingService.id);
+
+                // Trigger your existing preview and availability logic.
+                serviceSelect.dispatchEvent(
+                    new Event('change', { bubbles: true })
+                );
+            }
+        })
+        .catch(() => {
+            serviceSelect.innerHTML =
+                '<option value="">Unable to load services</option>';
+            serviceSelect.disabled = true;
+        });
+}
+
+categorySelect.addEventListener('change', function () {
+    loadServices(this.value);
+});
+
+// Restore the service selection when arriving from the Services page.
+const initialCategoryId = categorySelect.value;
+const initialServiceId = "{{ selected_service_id|escapejs }}";
+
+if (initialCategoryId) {
+    loadServices(initialCategoryId, initialServiceId);
+}
+</script>
+{% endblock %}

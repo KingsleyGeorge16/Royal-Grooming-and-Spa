@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+
+{% block title %}Gallery Management — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+<section class="neo-workspace">
+
+    <!-- ===== Header ===== -->
+    <header class="neo-workspace__head">
+        <div>
+            <div class="neo-section-label">Gallery</div>
+            <h1>Gallery <em>management.</em></h1>
+            <p class="neo-muted">Upload, organize and manage photos displayed on your website.</p>
+        </div>
+        <div class="neo-workspace__actions">
+            <a href="{% url 'admin_dashboard' %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                <i class="fas fa-arrow-left"></i>
+                <span>Back to dashboard</span>
+            </a>
+
+            <a href="{% url 'gallery_image_create' %}" class="neo-btn neo-btn--sm">
+                <i class="fas fa-plus"></i>
+                <span>Add image</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- ===== Stats ===== -->
+    <section class="neo-stats">
+        <div class="neo-stat">
+            <span class="neo-stat__k">Total</span>
+            <strong class="neo-stat__v">{{ total_images }}</strong>
+            <span class="neo-stat__l">image{{ total_images|pluralize }}</span>
+        </div>
+        <div class="neo-stat">
+            <span class="neo-stat__k">Published</span>
+            <strong class="neo-stat__v">{{ active_images_count }}</strong>
+            <span class="neo-stat__l">live on site</span>
+        </div>
+        <div class="neo-stat {% if inactive_images_count %}neo-stat--accent{% endif %}">
+            <span class="neo-stat__k">Unpublished</span>
+            <strong class="neo-stat__v">{{ inactive_images_count }}</strong>
+            <span class="neo-stat__l">hidden</span>
+        </div>
+        <div class="neo-stat">
+            <span class="neo-stat__k">Featured</span>
+            <strong class="neo-stat__v">{{ featured_images_count }}</strong>
+            <span class="neo-stat__l">on homepage</span>
+        </div>
+    </section>
+
+    <!-- ===== Filter bar ===== -->
+    <section class="neo-panel">
+        <header class="neo-panel__head">
+            <div>
+                <div class="neo-section-label">Filter</div>
+                <h2 class="neo-h3">Find images</h2>
+            </div>
+        </header>
+
+        <form method="GET" class="neo-filter-bar">
+            <div class="neo-field neo-field--inline">
+                <label for="q">Search</label>
+                <input type="search"
+                       name="q"
+                       id="q"
+                       class="neo-input"
+                       value="{{ search_query }}"
+                       placeholder="Title, description or category...">
+            </div>
+
+            <div class="neo-field neo-field--inline">
+                <label for="status">Status</label>
+                <select name="status" id="status" class="neo-input">
+                    <option value="">All images</option>
+                    <option value="ACTIVE" {% if selected_status == 'ACTIVE' %}selected{% endif %}>Published</option>
+                    <option value="INACTIVE" {% if selected_status == 'INACTIVE' %}selected{% endif %}>Unpublished</option>
+                    <option value="FEATURED" {% if selected_status == 'FEATURED' %}selected{% endif %}>Featured</option>
+                </select>
+            </div>
+
+            <div class="neo-filter-bar__actions">
+                <button type="submit" class="neo-btn neo-btn--sm">
+                    <i class="fas fa-filter"></i>
+                    <span>Apply</span>
+                </button>
+                <a href="{% url 'gallery_image_list' %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                    <i class="fas fa-xmark"></i>
+                    <span>Reset</span>
+                </a>
+            </div>
+        </form>
+    </section>
+
+    <!-- ===== Grid ===== -->
+    {% if gallery_images %}
+        <section class="neo-gallery-admin-grid">
+            {% for item in gallery_images %}
+                <article class="neo-gallery-admin-card">
+
+                    <div class="neo-gallery-admin-card__image">
+                        {% if item.image %}
+                            <img src="{{ item.image.url }}"
+                                 alt="{{ item.title|default:'Gallery image' }}"
+                                 loading="lazy">
+                        {% else %}
+                            <div class="neo-gallery-admin-card__placeholder">
+                                <i class="fas fa-image"></i>
+                            </div>
+                        {% endif %}
+
+                        {% if item.is_featured %}
+                            <span class="neo-gallery-admin-card__badge">
+                                <i class="fas fa-star"></i> Featured
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="neo-gallery-admin-card__body">
+                        <h3>{{ item.title|default:"Untitled image" }}</h3>
+
+                        <p>
+                            {% if item.description %}
+                                {{ item.description|truncatechars:100 }}
+                            {% else %}
+                                No description added.
+                            {% endif %}
+                        </p>
+
+                        <div class="neo-gallery-admin-card__tags">
+                            {% if item.category %}
+                                <span class="neo-tag neo-tag--role">{{ item.category.name }}</span>
+                            {% else %}
+                                <span class="neo-tag">Uncategorized</span>
+                            {% endif %}
+
+                            {% if item.is_active %}
+                                <span class="neo-badge neo-badge--on">
+                                    <span class="neo-dot neo-dot--on"></span> Published
+                                </span>
+                            {% else %}
+                                <span class="neo-badge neo-badge--off">
+                                    <span class="neo-dot neo-dot--off"></span> Unpublished
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="neo-gallery-admin-card__actions">
+                            <a href="{% url 'gallery_image_detail' item.id %}" class="neo-table__action">View</a>
+                            <a href="{% url 'gallery_image_edit' item.id %}" class="neo-table__action">Edit</a>
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </section>
+    {% else %}
+        <section class="neo-panel">
+            <div class="neo-empty">
+                <div class="neo-empty__icon">
+                    <i class="fas fa-images"></i>
+                </div>
+                <h3>No gallery images found</h3>
+                <p>Upload your first photo to start building your gallery.</p>
+                <a href="{% url 'gallery_image_create' %}" class="neo-btn neo-btn--sm" style="margin-top: 12px;">
+                    <i class="fas fa-plus"></i>
+                    <span>Upload first image</span>
+                </a>
+            </div>
+        </section>
+    {% endif %}
+
+</section>
+{% endblock %}

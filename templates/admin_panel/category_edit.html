@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Edit Category — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+<section class="neo-workspace neo-workspace--narrow">
+
+    <header class="neo-workspace__head">
+        <div>
+            <a href="{% url 'category_list' %}" class="neo-back">
+                <i class="fas fa-arrow-left"></i> Back to categories
+            </a>
+            <div class="neo-section-label" style="margin-top: 16px;">Editing</div>
+            <h1>{{ category.name }}</h1>
+            <p class="neo-muted">Update this category.</p>
+        </div>
+    </header>
+
+    {% if messages %}
+        <div class="neo-toasts-inline">
+            {% for message in messages %}
+                <div class="neo-toast neo-toast--{{ message.tags|default:'info' }}">
+                    <span class="neo-toast__dot"></span>
+                    <span>{{ message }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="neo-panel">
+        <form method="POST" class="neo-form">
+            {% csrf_token %}
+
+            <div class="neo-form__section">
+                <header class="neo-form__head">
+                    <div class="neo-section-label">Category details</div>
+                    <p class="neo-muted">Update the name and description customers will see.</p>
+                </header>
+
+                <div class="neo-form__grid">
+                    <div class="neo-field neo-field--full">
+                        <label for="name">Category name</label>
+                        <input type="text" id="name" name="name" class="neo-input" value="{{ category.name }}" required>
+                    </div>
+
+                    <div class="neo-field neo-field--full">
+                        <label for="description">Description</label>
+                        <textarea id="description" name="description" class="neo-input" rows="5">{{ category.description }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="neo-form__submit">
+                <a href="{% url 'category_list' %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                    <span>Cancel</span>
+                </a>
+                <button type="submit" class="neo-btn">
+                    <span>Save changes</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+
+</section>
+{% endblock %}

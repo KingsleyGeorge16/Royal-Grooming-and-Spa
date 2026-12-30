@@ -1,0 +1,286 @@
+
+{% extends "base.html" %}
+{% block title %}Notifications — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+<section class="neo-workspace">
+
+    <!-- Header -->
+    <header class="neo-workspace__head">
+        <div>
+            <div class="neo-section-label">Staff center</div>
+            <h1>Your <em>notifications.</em></h1>
+            <p class="neo-muted">
+                Stay updated with your appointments and salon activity.
+            </p>
+        </div>
+
+        {% if unread_count %}
+            <div class="neo-workspace__actions">
+                <form method="post" action="{% url 'mark_all_notifications_read' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="neo-btn neo-btn--sm">
+                        <i class="fas fa-check-double"></i>
+                        <span>Mark all as read</span>
+                    </button>
+                </form>
+            </div>
+        {% endif %}
+    </header>
+
+
+    <!-- Summary stats -->
+    <section class="neo-stats">
+
+        <div class="neo-stat">
+            <span class="neo-stat__k">Total</span>
+            <strong class="neo-stat__v">{{ notifications|length }}</strong>
+            <span class="neo-stat__l">
+                notification{{ notifications|length|pluralize }}
+            </span>
+        </div>
+
+        <div class="neo-stat {% if unread_count %}neo-stat--accent{% endif %}">
+            <span class="neo-stat__k">Unread</span>
+            <strong class="neo-stat__v">{{ unread_count|default:"0" }}</strong>
+            <span class="neo-stat__l">needs attention</span>
+        </div>
+
+        <div class="neo-stat">
+            <span class="neo-stat__k">Read</span>
+            <strong class="neo-stat__v">{{ read_count|default:"0" }}</strong>
+            <span class="neo-stat__l">already seen</span>
+        </div>
+
+    </section>
+
+
+    <!-- Notifications list -->
+    {% if notifications %}
+        <section class="neo-notifications">
+
+            {% for notification in notifications %}
+
+                <article class="neo-notification {% if not notification.is_read %}neo-notification--unread{% endif %}">
+
+                    <!-- Icon -->
+                    <div class="neo-notification__icon neo-notification__icon--{{ notification.notification_type|lower }}">
+
+                        {% if notification.notification_type == 'APPOINTMENT' %}
+                            <i class="fas fa-calendar-check"></i>
+
+                        {% elif notification.notification_type == 'PAYMENT' %}
+                            <i class="fas fa-credit-card"></i>
+
+                        {% elif notification.notification_type == 'COMMUNITY' %}
+                            <i class="fas fa-star"></i>
+
+                        {% else %}
+                            <i class="fas fa-bell"></i>
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Content -->
+                    <div class="neo-notification__content">
+
+                        <div class="neo-notification__top">
+                            <h3 class="neo-notification__title">
+                                {{ notification.title }}
+                            </h3>
+
+                            {% if not notification.is_read %}
+                                <span class="neo-notification__badge">New</span>
+                            {% endif %}
+                        </div>
+
+
+                        <p class="neo-notification__message">
+                            {{ notification.message }}
+                        </p>
+
+
+                        <!-- Appointment notification details -->
+                        {% if notification.appointment %}
+
+                            <div class="neo-notification__appointment">
+
+                                <div class="neo-notification__appointment-line">
+                                    <i class="fas fa-user"></i>
+                                    <strong>
+                                        {{ notification.appointment.customer_name }}
+                                    </strong>
+                                </div>
+
+                                <div class="neo-notification__appointment-line">
+                                    <i class="fas fa-scissors"></i>
+                                    <span>
+                                        {{ notification.appointment.service.name }}
+                                    </span>
+                                </div>
+
+                                <div class="neo-notification__appointment-line">
+                                    <i class="fas fa-clock"></i>
+                                    <span>
+                                        {{ notification.appointment.appointment_date|date:"M j, Y" }}
+                                        · {{ notification.appointment.start_time|time:"g:i A" }}
+                                    </span>
+                                </div>
+
+                            </div>
+
+                        {% endif %}
+
+
+                        <!-- Community review notification details -->
+                        {% if notification.community_post %}
+
+                            <div class="neo-notification__appointment">
+
+                                <div class="neo-notification__appointment-line">
+                                    <i class="fas fa-user"></i>
+                                    <strong>
+                                        {{ notification.community_post.name }}
+                                    </strong>
+                                </div>
+
+                                {% if notification.community_post.service %}
+                                    <div class="neo-notification__appointment-line">
+                                        <i class="fas fa-scissors"></i>
+                                        <span>
+                                            {{ notification.community_post.service.name }}
+                                        </span>
+                                    </div>
+                                {% endif %}
+
+                                {% if notification.community_post.rating %}
+                                    <div class="neo-notification__appointment-line">
+                                        <i class="fas fa-star"></i>
+                                        <span>
+                                            {{ notification.community_post.rating }}/5 rating
+                                        </span>
+                                    </div>
+                                {% endif %}
+
+                                <div class="neo-notification__appointment-line">
+                                    <i class="fas fa-clock"></i>
+                                    <span>
+                                        Submitted {{ notification.community_post.created_at|date:"M j, Y · g:i A" }}
+                                    </span>
+                                </div>
+
+                            </div>
+
+                            <div class="neo-notification__review-message">
+                                <p>
+                                    "{{ notification.community_post.message|truncatechars:180 }}"
+                                </p>
+                            </div>
+
+                            <div class="neo-notification__review-status">
+                                <span class="neo-badge">
+                                    {{ notification.community_post.get_status_display }}
+                                </span>
+                            </div>
+
+                        {% endif %}
+
+
+                        <!-- Footer -->
+                        <div class="neo-notification__footer">
+
+                            <small class="neo-notification__date">
+                                <i class="fas fa-clock"></i>
+                                {{ notification.created_at|date:"M j, Y · g:i A" }}
+                            </small>
+
+
+                            {% if notification.community_post %}
+
+                                {% if notification.is_read %}
+
+                                    <a href="{% url 'review_detail' notification.community_post.id %}"
+                                       class="neo-notification__view">
+                                        <span>View Review</span>
+                                        <i class="fas fa-arrow-right"></i>
+                                    </a>
+
+                                {% else %}
+
+                                    <a href="{% url 'mark_notification_read' notification.id %}"
+                                       class="neo-notification__view">
+                                        <span>View Review</span>
+                                        <i class="fas fa-arrow-right"></i>
+                                    </a>
+
+                                {% endif %}
+
+
+                            {% elif notification.appointment %}
+
+                                {% if notification.is_read %}
+
+                                    <span class="neo-notification__read">
+                                        <i class="fas fa-check"></i> Read
+                                    </span>
+
+                                {% else %}
+
+                                    <a href="{% url 'mark_notification_read' notification.id %}"
+                                       class="neo-notification__view">
+                                        <span>View Appointment</span>
+                                        <i class="fas fa-arrow-right"></i>
+                                    </a>
+
+                                {% endif %}
+
+
+                            {% else %}
+
+                                {% if notification.is_read %}
+
+                                    <span class="neo-notification__read">
+                                        <i class="fas fa-check"></i> Read
+                                    </span>
+
+                                {% else %}
+
+                                    <a href="{% url 'mark_notification_read' notification.id %}"
+                                       class="neo-notification__view">
+                                        <span>View</span>
+                                        <i class="fas fa-arrow-right"></i>
+                                    </a>
+
+                                {% endif %}
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </section>
+
+    {% else %}
+
+        <!-- Empty state -->
+        <section class="neo-panel">
+            <div class="neo-empty">
+                <div class="neo-empty__icon">
+                    <i class="fas fa-bell-slash"></i>
+                </div>
+
+                <h3>You're all caught up</h3>
+                <p>You don't have any notifications yet.</p>
+            </div>
+        </section>
+
+    {% endif %}
+
+</section>
+{% endblock %}

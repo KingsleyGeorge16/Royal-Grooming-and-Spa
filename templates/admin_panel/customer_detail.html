@@ -1,0 +1,318 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block title %}{{ customer.full_name }} — Customer Profile{% endblock %}
+
+{% block content %}
+
+<section class="neo-workspace neo-customer-detail">
+
+    <!-- HEADER -->
+    <header class="neo-workspace__head">
+
+        <div>
+            <span class="neo-eyebrow">Customer Management</span>
+            <h1>Customer Profile</h1>
+            <p>View customer information, appointment activity and history.</p>
+        </div>
+
+        <a href="{% url 'customer_list' %}"
+           class="neo-btn neo-btn--outline neo-btn--sm">
+            <i class="fas fa-arrow-left"></i>
+            <span>Back to Customers</span>
+        </a>
+
+    </header>
+
+
+    <!-- CUSTOMER INFORMATION -->
+    <div class="neo-customer-profile">
+
+        <div class="neo-customer-profile__avatar">
+            <i class="fas fa-user"></i>
+        </div>
+
+        <div class="neo-customer-profile__identity">
+
+            <span class="neo-customer-profile__label">
+                Customer Information
+            </span>
+
+            <h2>{{ customer.full_name }}</h2>
+
+            <div class="neo-customer-profile__contacts">
+
+                <span>
+                    <i class="fas fa-envelope"></i>
+                    {{ customer.email }}
+                </span>
+
+                <span>
+                    <i class="fas fa-phone"></i>
+                    {{ customer.phone_number }}
+                </span>
+
+            </div>
+
+            <small>
+                <i class="fas fa-calendar-alt"></i>
+                Customer since {{ customer.created_at|date:"d M Y" }}
+            </small>
+
+        </div>
+
+        <div class="neo-customer-profile__badge">
+            <i class="fas fa-user-check"></i>
+            Registered Customer
+        </div>
+
+    </div>
+
+
+    <!-- CUSTOMER STATISTICS -->
+    <div class="neo-customers__section-label">
+        <span class="neo-section-label">Customer Overview</span>
+    </div>
+
+    <div class="neo-stats-grid neo-customer-detail__stats">
+
+        <div class="neo-stat-card neo-stat-card--total">
+
+            <span class="neo-stat-card__label">
+                <i class="fas fa-calendar-check"></i>
+                Total Appointments
+            </span>
+
+            <strong class="neo-stat-card__value">
+                {{ total_appointments }}
+            </strong>
+
+            <small class="neo-stat-card__hint">
+                All bookings
+            </small>
+
+        </div>
+
+
+        <div class="neo-stat-card neo-stat-card--returning">
+
+            <span class="neo-stat-card__label">
+                <i class="fas fa-check-circle"></i>
+                Completed
+            </span>
+
+            <strong class="neo-stat-card__value">
+                {{ completed_appointments }}
+            </strong>
+
+            <small class="neo-stat-card__hint">
+                Completed appointments
+            </small>
+
+        </div>
+
+
+        <div class="neo-stat-card neo-stat-card--no-bookings">
+
+            <span class="neo-stat-card__label">
+                <i class="fas fa-times-circle"></i>
+                Cancelled
+            </span>
+
+            <strong class="neo-stat-card__value">
+                {{ cancelled_appointments }}
+            </strong>
+
+            <small class="neo-stat-card__hint">
+                Cancelled appointments
+            </small>
+
+        </div>
+
+
+        <div class="neo-stat-card neo-stat-card--new">
+
+            <span class="neo-stat-card__label">
+                <i class="fas fa-clock"></i>
+                Upcoming
+            </span>
+
+            <strong class="neo-stat-card__value">
+                {{ upcoming_appointments }}
+            </strong>
+
+            <small class="neo-stat-card__hint">
+                Pending or active bookings
+            </small>
+
+        </div>
+
+    </div>
+
+
+    <!-- APPOINTMENT HISTORY -->
+    <div class="neo-panel neo-customer-detail__history">
+
+        <div class="neo-panel__head">
+
+            <div>
+                <h2>Appointment History</h2>
+                <p class="neo-panel__sub">
+                    All appointments associated with this customer.
+                </p>
+            </div>
+
+            <span class="neo-customers__badge">
+                {{ total_appointments }} Appointments
+            </span>
+
+        </div>
+
+
+        {% if appointments %}
+
+            <div class="neo-table-wrapper">
+
+                <table class="neo-table neo-customer-history__table">
+
+                    <thead>
+                        <tr>
+                            <th>Service</th>
+                            <th>Staff</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Location</th>
+                            <th class="is-num">Price</th>
+                            <th>Status</th>
+                            <th>Payment</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for appointment in appointments %}
+
+                            <tr>
+
+                                <!-- SERVICE -->
+                                <td>
+                                    <strong>
+                                        {{ appointment.service.name }}
+                                    </strong>
+                                </td>
+
+
+                                <!-- STAFF -->
+                                <td>
+                                    {% if appointment.staff %}
+                                        {{ appointment.staff.user.get_full_name }}
+                                    {% else %}
+                                        <span class="neo-customers__dash">
+                                            Unassigned
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+
+                                <!-- DATE -->
+                                <td>
+                                    {{ appointment.appointment_date|date:"d M Y" }}
+                                </td>
+
+
+                                <!-- TIME -->
+                                <td>
+                                    {{ appointment.start_time|time:"g:i A" }}
+                                </td>
+
+
+                                <!-- LOCATION -->
+                                <td>
+                                    {{ appointment.get_location_display }}
+                                </td>
+
+
+                                <!-- PRICE -->
+                                <td class="is-num">
+                                    ₦{{ appointment.price|floatformat:2 }}
+                                </td>
+
+
+                                <!-- APPOINTMENT STATUS -->
+                                <td>
+
+                                    <span class="neo-customer-history__status
+                                        {% if appointment.status == 'COMPLETED' %}
+                                            is-completed
+                                        {% elif appointment.status == 'CANCELLED' %}
+                                            is-cancelled
+                                        {% elif appointment.status == 'CONFIRMED' %}
+                                            is-confirmed
+                                        {% elif appointment.status == 'IN_PROGRESS' %}
+                                            is-progress
+                                        {% elif appointment.status == 'NO_SHOW' %}
+                                            is-noshow
+                                        {% else %}
+                                            is-pending
+                                        {% endif %}">
+
+                                        {{ appointment.get_status_display }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <!-- PAYMENT STATUS -->
+                                <td>
+
+                                    <span class="neo-customer-history__payment
+                                        {% if appointment.payment_status == 'PAID' %}
+                                            is-paid
+                                        {% elif appointment.payment_status == 'REFUNDED' %}
+                                            is-refunded
+                                        {% elif appointment.payment_status == 'FAILED' %}
+                                            is-failed
+                                        {% else %}
+                                            is-unpaid
+                                        {% endif %}">
+
+                                        {{ appointment.get_payment_status_display }}
+
+                                    </span>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="neo-empty-state">
+
+                <i class="fas fa-calendar-xmark neo-empty-state__icon"></i>
+
+                <h3>No Appointment History</h3>
+
+                <p>
+                    This customer has not booked any appointments yet.
+                    Their future bookings will appear here.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

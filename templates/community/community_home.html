@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Community & Testimonials — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+
+<!-- ========== HERO ========== -->
+<section class="neo-hero">
+    <div class="neo-container neo-hero__grid">
+        <div class="neo-hero__text">
+            <div class="neo-section-label">Our community</div>
+
+            <h1>Real experiences. <em>Real stories.</em></h1>
+
+            <p>
+                Discover what our customers have to say about their
+                experiences at Royal Grooming & Spa.
+            </p>
+
+            <div class="neo-hero__cta">
+                <a href="{% url 'submit_review' %}" class="neo-btn">
+                    <span>Write a review</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+                <a href="#reviews" class="neo-btn neo-btn--ghost">
+                    <span>Read reviews</span>
+                </a>
+            </div>
+
+            <ul class="neo-hero__meta">
+                <li><i class="fas fa-star"></i> Verified reviews</li>
+                <li><i class="fas fa-users"></i> Real customers</li>
+                <li><i class="fas fa-shield-halved"></i> Moderated</li>
+            </ul>
+        </div>
+
+        <div class="neo-hero__media">
+            <img src="{% static 'img/gallery.jpg' %}"
+                 alt="Royal Grooming and Spa customer experience">
+        </div>
+    </div>
+</section>
+
+<!-- ========== REVIEWS ========== -->
+<section class="neo-section" id="reviews">
+    <div class="neo-container">
+
+        <header class="neo-section-head neo-section-head--center">
+            <div class="neo-section-label" style="justify-content: center;">
+                Customer feedback
+            </div>
+            <h2>What our customers <em>say.</em></h2>
+            <p class="neo-muted" style="max-width: 620px; margin: 12px auto 0;">
+                Every approved review represents a real customer experience
+                shared with our community.
+            </p>
+        </header>
+
+        {% if total_reviews %}
+
+            <!-- ===== Rating summary ===== -->
+            <div class="neo-review-summary">
+                <div class="neo-review-summary__rating">
+                    <strong>{{ average_rating|floatformat:1 }}</strong>
+                    <span>out of 5</span>
+                </div>
+
+                <div class="neo-review-summary__stars">
+                    {% for i in "12345"|make_list %}
+                        {% if forloop.counter <= average_rating %}★{% else %}☆{% endif %}
+                    {% endfor %}
+                </div>
+
+                <div class="neo-review-summary__meta">
+                    Based on <strong>{{ total_reviews }}</strong>
+                    customer review{{ total_reviews|pluralize }}
+                </div>
+            </div>
+
+            <!-- ===== Featured reviews ===== -->
+            {% if featured_reviews %}
+                <header class="neo-section-head neo-section-head--split" style="margin-top: 64px;">
+                    <div>
+                        <div class="neo-section-label">Featured experiences</div>
+                        <h2>Customer <em>favourites.</em></h2>
+                    </div>
+                    <p class="neo-muted">Hand-picked from our community.</p>
+                </header>
+
+                <div class="neo-reviews-grid">
+                    {% for review in featured_reviews %}
+                        <blockquote class="neo-quote neo-quote--featured">
+                            <div class="neo-quote__icon">
+                                <i class="fas fa-quote-left"></i>
+                            </div>
+
+                            <div class="neo-quote__stars">
+                                {% for star in "12345"|make_list %}
+                                    {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+                                {% endfor %}
+                            </div>
+
+                            <p>"{{ review.message }}"</p>
+
+                            <footer>
+                                <strong>{{ review.name }}</strong>
+                                {% if review.service %}
+                                    <span class="neo-quote__service">{{ review.service.name }}</span>
+                                {% endif %}
+                            </footer>
+                        </blockquote>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- ===== All reviews ===== -->
+            <header class="neo-section-head neo-section-head--split" style="margin-top: 64px;">
+                <div>
+                    <div class="neo-section-label">More experiences</div>
+                    <h2>More from our <em>customers.</em></h2>
+                </div>
+                <span class="neo-pill">{{ total_reviews }} total</span>
+            </header>
+
+            <div class="neo-reviews-grid">
+                {% for review in reviews %}
+                    <blockquote class="neo-quote">
+                        <div class="neo-quote__icon">
+                            <i class="fas fa-quote-left"></i>
+                        </div>
+
+                        <div class="neo-quote__stars">
+                            {% for star in "12345"|make_list %}
+                                {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+                            {% endfor %}
+                        </div>
+
+                        <p>"{{ review.message }}"</p>
+
+                        <footer>
+                            <strong>{{ review.name }}</strong>
+                            {% if review.service %}
+                                <span class="neo-quote__service">{{ review.service.name }}</span>
+                            {% endif %}
+                        </footer>
+
+                        <small class="neo-quote__date">
+                            <i class="fas fa-clock"></i>
+                            {{ review.created_at|date:"F j, Y" }}
+                        </small>
+                    </blockquote>
+                {% endfor %}
+            </div>
+
+        {% else %}
+
+            <!-- ===== Empty state ===== -->
+            <div class="neo-panel">
+                <div class="neo-empty">
+                    <div class="neo-empty__icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <h3>Be the first to share your experience</h3>
+                    <p>
+                        We're looking forward to hearing from our customers.
+                        Submit your review and help others discover our services.
+                    </p>
+                    <a href="{% url 'submit_review' %}" class="neo-btn neo-btn--sm" style="margin-top: 12px;">
+                        <i class="fas fa-pen"></i>
+                        <span>Write the first review</span>
+                    </a>
+                </div>
+            </div>
+
+        {% endif %}
+
+    </div>
+</section>
+
+<!-- ========== CTA ========== -->
+<section class="neo-section">
+    <div class="neo-container">
+        <div class="neo-cta">
+            <div class="neo-section-label" style="justify-content: center;">
+                Your experience matters
+            </div>
+            <h2 class="neo-cta__headline">
+                Been to Royal Grooming &amp; Spa? <em>Tell us about it.</em>
+            </h2>
+            <p>
+                We'd love to hear about your experience.
+                Share your feedback with our community.
+            </p>
+
+            <div class="neo-cta__actions">
+                <a href="{% url 'submit_review' %}" class="neo-btn">
+                    <span>Leave a review</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

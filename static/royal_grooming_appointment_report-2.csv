@@ -1,0 +1,4 @@
+﻿Appointment ID,Customer Name,Customer Email,Customer Phone,Service,Assigned Staff,Appointment Date,Start Time,End Time,Location,Home Address,Additional Directions,Appointment Status,Payment Method,Payment Status,Appointment Price (NGN),Notes
+19,Jack Rose,jackrose@gmail.com,09812718291,Classic Haircut,Jeff Thompson,2026-12-21,10:00,11:00,In-Shop,,,Completed,Cash,Paid,6500.00,
+20,Mary Jackson,maryjack@gmail.com,09827182731,Skin Fade,Madu Eke,2026-12-21,10:00,10:30,In-Shop,,,Completed,Cash,Paid,1500.00,
+21,Jeff Tom,jefftom@gmail.com,09371827121,Beard Triming,Jeff Thompson,2026-12-21,11:00,11:30,In-Shop,,,Completed,Bank Transfer,Paid,1500.00,

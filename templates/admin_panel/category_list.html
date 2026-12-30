@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block title %}Service Categories — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+<section class="neo-workspace">
+
+    <header class="neo-workspace__head">
+        <div>
+            <a href="{% url 'admin_dashboard' %}" class="neo-back">
+                <i class="fas fa-arrow-left"></i> Back to dashboard
+            </a>
+            <div class="neo-section-label" style="margin-top: 16px;">Organisation</div>
+            <h1>Service <em>categories.</em></h1>
+            <p class="neo-muted">Organize your salon services by category.</p>
+        </div>
+        <div class="neo-workspace__actions">
+            <a href="{% url 'service_list' %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                <i class="fas fa-scissors"></i>
+                <span>Services</span>
+            </a>
+            <a href="{% url 'category_create' %}" class="neo-btn neo-btn--sm">
+                <i class="fas fa-plus"></i>
+                <span>Add category</span>
+            </a>
+        </div>
+    </header>
+
+    {% if categories %}
+        <div class="neo-category-grid">
+            {% for category in categories %}
+                <article class="neo-category-card">
+
+                    <div class="neo-category-card__top">
+                        <div class="neo-category-icon">
+                            {% if category.name|lower == 'barbering' %}
+                                <i class="fas fa-cut"></i>
+                            {% elif category.name|lower == 'spa & wellness' %}
+                                <i class="fas fa-spa"></i>
+                            {% elif category.name|lower == 'spa' %}
+                                <i class="fas fa-spa"></i>
+                            {% elif category.name|lower == 'wellness' %}
+                                <i class="fas fa-spa"></i>
+                            {% else %}
+                                <i class="fas fa-layer-group"></i>
+                            {% endif %}
+                        </div>
+
+                        {% if category.is_active %}
+                            <span class="neo-badge neo-badge--on">
+                                <span class="neo-dot neo-dot--on"></span> Active
+                            </span>
+                        {% else %}
+                            <span class="neo-badge neo-badge--off">
+                                <span class="neo-dot neo-dot--off"></span> Inactive
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <h2 class="neo-category-card__title">{{ category.name }}</h2>
+                    <p class="neo-category-card__desc">
+                        {{ category.description|default:"No description added." }}
+                    </p>
+
+                    <div class="neo-category-stats">
+                        <div>
+                            <strong>{{ category.services.count }}</strong>
+                            <span>Service{{ category.services.count|pluralize }}</span>
+                        </div>
+                    </div>
+
+                    <div class="neo-category-actions">
+                        <a href="{% url 'category_edit' category.id %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                            <i class="fas fa-pen"></i>
+                            <span>Edit</span>
+                        </a>
+
+                        {% if category.is_active %}
+                            <a href="{% url 'category_deactivate' category.id %}" class="neo-btn neo-btn--warn neo-btn--sm">
+                                <i class="fas fa-ban"></i>
+                                <span>Deactivate</span>
+                            </a>
+                        {% else %}
+                            <a href="{% url 'category_reactivate' category.id %}" class="neo-btn neo-btn--sage neo-btn--sm">
+                                <i class="fas fa-circle-check"></i>
+                                <span>Reactivate</span>
+                            </a>
+                        {% endif %}
+
+                        <a href="{% url 'category_delete' category.id %}" class="neo-category-delete" aria-label="Delete category">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="neo-panel">
+            <div class="neo-empty">
+                <div class="neo-empty__icon"><i class="fas fa-layer-group"></i></div>
+                <h3>No service categories yet</h3>
+                <p>Create your first category to start adding salon services.</p>
+                <a href="{% url 'category_create' %}" class="neo-btn neo-btn--sm" style="margin-top: 12px;">
+                    <i class="fas fa-plus"></i>
+                    <span>Create category</span>
+                </a>
+            </div>
+        </div>
+    {% endif %}
+
+</section>
+{% endblock %}

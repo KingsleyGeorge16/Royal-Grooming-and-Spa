@@ -1,0 +1,237 @@
+{% extends 'base.html' %}
+
+{% block title %}Customer Reviews — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+<section class="neo-workspace">
+
+    <!-- ===== Header ===== -->
+    <header class="neo-workspace__head">
+        <div>
+            <div class="neo-section-label">Moderation</div>
+            <h1>Customer <em>reviews.</em></h1>
+            <p class="neo-muted">Manage, moderate and feature customer feedback.</p>
+        </div>
+        <div class="neo-workspace__actions">
+            <a href="{% url 'admin_dashboard' %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                <i class="fas fa-arrow-left"></i>
+                <span>Dashboard</span>
+            </a>
+        </div>
+    </header>
+
+    {% if messages %}
+        <div class="neo-toasts-inline">
+            {% for message in messages %}
+                <div class="neo-toast neo-toast--{% if 'success' in message.tags %}success{% else %}error{% endif %}">
+                    <span class="neo-toast__dot"></span>
+                    <span>{{ message }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- ===== Stats ===== -->
+    <section class="neo-stats">
+        <div class="neo-stat">
+            <span class="neo-stat__k">Total</span>
+            <strong class="neo-stat__v">{{ total_reviews }}</strong>
+            <span class="neo-stat__l">all reviews</span>
+        </div>
+
+        <div class="neo-stat {% if pending_reviews_count %}neo-stat--accent{% endif %}">
+            <span class="neo-stat__k">Pending</span>
+            <strong class="neo-stat__v">{{ pending_reviews_count }}</strong>
+            <span class="neo-stat__l">awaiting approval</span>
+        </div>
+
+        <div class="neo-stat">
+            <span class="neo-stat__k">Approved</span>
+            <strong class="neo-stat__v">{{ approved_reviews_count }}</strong>
+            <span class="neo-stat__l">published</span>
+        </div>
+
+        <div class="neo-stat">
+            <span class="neo-stat__k">Rejected</span>
+            <strong class="neo-stat__v">{{ rejected_reviews_count }}</strong>
+            <span class="neo-stat__l">not published</span>
+        </div>
+
+        <div class="neo-stat">
+            <span class="neo-stat__k">Featured</span>
+            <strong class="neo-stat__v">{{ featured_reviews_count }}</strong>
+            <span class="neo-stat__l">on homepage</span>
+        </div>
+    </section>
+
+    <!-- ===== Filter bar ===== -->
+    <section class="neo-panel">
+        <header class="neo-panel__head">
+            <div>
+                <div class="neo-section-label">Filter</div>
+                <h2 class="neo-h3">Find reviews</h2>
+            </div>
+        </header>
+
+        <form method="GET" class="neo-filter-bar">
+            <div class="neo-field neo-field--inline">
+                <label for="q">Search</label>
+                <input type="search"
+                       name="q"
+                       id="q"
+                       class="neo-input"
+                       value="{{ search_query }}"
+                       placeholder="Customer name, email or review text...">
+            </div>
+
+            <div class="neo-field neo-field--inline">
+                <label for="status">Status</label>
+                <select name="status" id="status" class="neo-input">
+                    <option value="">All reviews</option>
+                    <option value="PENDING"  {% if selected_status == 'PENDING'  %}selected{% endif %}>Pending</option>
+                    <option value="APPROVED" {% if selected_status == 'APPROVED' %}selected{% endif %}>Approved</option>
+                    <option value="REJECTED" {% if selected_status == 'REJECTED' %}selected{% endif %}>Rejected</option>
+                    <option value="FEATURED" {% if selected_status == 'FEATURED' %}selected{% endif %}>Featured</option>
+                </select>
+            </div>
+
+            <div class="neo-filter-bar__actions">
+                <button type="submit" class="neo-btn neo-btn--sm">
+                    <i class="fas fa-search"></i>
+                    <span>Search</span>
+                </button>
+                <a href="{% url 'review_list' %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                    <i class="fas fa-xmark"></i>
+                    <span>Reset</span>
+                </a>
+            </div>
+        </form>
+    </section>
+
+    <!-- ===== Reviews table ===== -->
+    <section class="neo-panel neo-panel--wide">
+        <header class="neo-panel__head">
+            <div>
+                <div class="neo-section-label">Reviews</div>
+                <h2 class="neo-h3">
+                    {% if selected_status %}
+                        {{ selected_status|title }} reviews
+                    {% else %}
+                        All reviews
+                    {% endif %}
+                </h2>
+            </div>
+            <span class="neo-pill">
+                {{ reviews|length }} result{{ reviews|length|pluralize }}
+            </span>
+        </header>
+
+        {% if reviews %}
+            <div class="neo-table-wrap">
+                <table class="neo-table">
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Service</th>
+                            <th>Rating</th>
+                            <th>Review</th>
+                            <th>Status</th>
+                            <th>Featured</th>
+                            <th>Date</th>
+                            <th class="neo-table__actions-col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for review in reviews %}
+                            <tr>
+                                <td>
+                                    <div class="neo-table__profile">
+                                        <span class="neo-avatar neo-avatar--sm">
+                                            {{ review.name|first|upper }}
+                                        </span>
+                                        <div class="neo-table__profile-text">
+                                            <strong>{{ review.name }}</strong>
+                                            <small>{{ review.email }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    {% if review.service %}
+                                        <strong class="neo-table__strong">{{ review.service.name }}</strong>
+                                    {% else %}
+                                        <span class="neo-table__muted">General</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <span class="neo-quote__stars" style="font-size: 0.85rem; letter-spacing: 1px;">
+                                        {% for star in "12345"|make_list %}
+                                            {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+                                        {% endfor %}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="neo-review-message">
+                                        {{ review.message|truncatechars:20 }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="neo-status neo-status--{{ review.status|lower }}">
+                                        {{ review.get_status_display }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {% if review.is_featured %}
+                                        <span class="neo-badge neo-badge--on">
+                                            <i class="fas fa-star"></i> Featured
+                                        </span>
+                                    {% else %}
+                                        <span class="neo-muted">—</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <span class="neo-table__muted">{{ review.created_at|date:"M d, Y" }}</span>
+                                </td>
+
+                                <td>
+                                    <div class="neo-table__actions">
+                                        <a href="{% url 'review_detail' review.id %}" class="neo-table__action">
+                                            Manage
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="neo-empty">
+                <div class="neo-empty__icon">
+                    <i class="fas fa-star"></i>
+                </div>
+                <h3>No reviews found</h3>
+                <p>
+                    {% if search_query or selected_status %}
+                        No reviews match your current search or filter.
+                    {% else %}
+                        Customer reviews will appear here once submitted.
+                    {% endif %}
+                </p>
+                {% if search_query or selected_status %}
+                    <a href="{% url 'review_list' %}" class="neo-btn neo-btn--sm" style="margin-top: 12px;">
+                        <i class="fas fa-xmark"></i>
+                        <span>Clear filters</span>
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </section>
+
+</section>
+{% endblock %}

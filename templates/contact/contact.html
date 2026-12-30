@@ -1,0 +1,638 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Contact Us — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+
+<style>
+    /* ============================================================
+    CONTACT PAGE — full-width hero + two-panel contact grid
+    ============================================================ */
+
+    /* ---------- Contact grid ---------- */
+    .neo-contact-grid {
+        display: grid;
+        grid-template-columns: 0.9fr 1.1fr;
+        gap: 28px;
+        align-items: start;
+    }
+
+    .neo-contact-info,
+    .neo-contact-form-panel {
+        padding: 36px 32px;
+    }
+
+    /* ---------- Contact detail rows (matches original) ---------- */
+    .neo-contact-detail {
+        display: flex;
+        gap: 16px;
+        padding: 22px 0;
+        border-top: 1px solid var(--border-subtle);
+    }
+
+    .neo-contact-detail:first-of-type {
+        border-top: none;
+        padding-top: 8px;
+    }
+
+    .neo-contact-icon {
+        flex-shrink: 0;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: var(--neon-soft);
+        border: 1px solid var(--border-subtle);
+        display: grid;
+        place-items: center;
+        color: var(--neon);
+        font-size: 1rem;
+        transition: all 0.25s;
+    }
+
+    .neo-contact-detail:hover .neo-contact-icon {
+        background: var(--neon);
+        color: var(--bg-dark);
+        box-shadow: 0 0 20px var(--neon-glow);
+    }
+
+    .neo-contact-detail__body {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .neo-contact-detail__body h3 {
+        font-family: 'Syne', sans-serif;
+        font-size: 0.82rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--text-light);
+        margin: 4px 0 8px;
+    }
+
+    .neo-contact-detail__body p,
+    .neo-contact-detail__body a {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        line-height: 1.75;
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .neo-contact-detail__body a {
+        text-decoration: none;
+        color: var(--text-muted);
+        transition: color 0.2s;
+    }
+
+    .neo-contact-detail__body a:hover {
+        color: var(--neon);
+    }
+
+    /* ---------- Hours note (matches original) ---------- */
+    .neo-contact-hours {
+        margin-top: 20px;
+        padding: 18px 20px;
+        background: var(--neon-soft);
+        border: 1px solid rgba(201, 151, 74, 0.3);
+        border-radius: 14px;
+        color: var(--text-muted);
+        font-size: 0.88rem;
+        line-height: 1.7;
+    }
+
+    .neo-contact-hours strong {
+        color: var(--text-light);
+        font-family: 'Syne', sans-serif;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+
+    /* ---------- Form panel ---------- */
+    .neo-contact-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px 18px;
+    }
+
+    .neo-contact-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .neo-contact-field.full {
+        grid-column: 1 / -1;
+    }
+
+    .neo-contact-field label {
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        color: var(--text-muted);
+        font-weight: 500;
+    }
+
+    .neo-contact-field input,
+    .neo-contact-field textarea {
+        width: 100%;
+        padding: 14px 16px;
+        background: var(--bg-soft);
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+        color: var(--text-light);
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 0.92rem;
+        line-height: 1.5;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .neo-contact-field input {
+        min-height: 50px;
+    }
+
+    .neo-contact-field textarea {
+        min-height: 160px;
+        resize: vertical;
+        line-height: 1.7;
+    }
+
+    .neo-contact-field input::placeholder,
+    .neo-contact-field textarea::placeholder {
+        color: var(--text-muted);
+        opacity: 0.55;
+    }
+
+    .neo-contact-field input:focus,
+    .neo-contact-field textarea:focus {
+        outline: none;
+        border-color: var(--neon);
+        box-shadow: 0 0 0 3px var(--neon-soft), 0 0 20px var(--neon-glow);
+    }
+
+    /* ---------- Character counter ---------- */
+    .neo-contact-counter {
+        font-size: 0.72rem;
+        letter-spacing: 0.08em;
+        color: var(--text-muted);
+        text-align: right;
+        margin-top: 2px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* ---------- Submit button (full width) ---------- */
+    .neo-contact-submit {
+        grid-column: 1 / -1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        min-height: 54px;
+        padding: 15px 24px;
+        margin-top: 4px;
+        background: var(--neon);
+        color: var(--bg-dark);
+        border: 2px solid var(--neon);
+        border-radius: var(--radius-btn);
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 0.9rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        cursor: pointer;
+        transition: all 0.25s;
+    }
+
+    .neo-contact-submit:hover {
+        background: transparent;
+        color: var(--neon);
+        box-shadow: 0 0 30px var(--neon-glow);
+        transform: translateY(-2px);
+    }
+
+    .neo-contact-submit:disabled {
+        opacity: 0.65;
+        cursor: wait;
+        transform: none;
+    }
+
+    /* ---------- Privacy note ---------- */
+    .neo-contact-privacy {
+        grid-column: 1 / -1;
+        margin: 4px 0 0;
+        font-size: 0.75rem;
+        line-height: 1.7;
+        color: var(--text-muted);
+        text-align: center;
+    }
+
+    /* ---------- Alerts / messages ---------- */
+    .neo-contact-alerts {
+        margin-bottom: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .neo-contact-alert {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 18px;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    .neo-contact-alert.success {
+        background: var(--neon-soft);
+        border: 1px solid rgba(201, 151, 74, 0.35);
+        color: var(--neon);
+    }
+
+    .neo-contact-alert.error {
+        background: rgba(214, 69, 69, 0.08);
+        border: 1px solid rgba(214, 69, 69, 0.35);
+        color: #f07070;
+    }
+
+    .neo-contact-alert i {
+        font-size: 1rem;
+        flex-shrink: 0;
+    }
+
+    /* ---------- Bottom CTA (matches original card) ---------- */
+    .neo-contact-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 32px 36px;
+        background:
+            radial-gradient(ellipse at 100% 0%, var(--neon-glow) 0%, transparent 55%),
+            var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-card);
+        flex-wrap: wrap;
+    }
+
+    .neo-contact-bottom h2 {
+        font-family: 'Syne', sans-serif;
+        font-size: clamp(1.3rem, 2.5vw, 1.9rem);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: -0.01em;
+        color: var(--text-light);
+        margin: 0 0 8px;
+        line-height: 1.2;
+    }
+
+    .neo-contact-bottom h2 em {
+        font-style: italic;
+        font-weight: 400;
+        color: var(--neon);
+    }
+
+    .neo-contact-bottom p {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 900px) {
+        .neo-contact-grid {
+            grid-template-columns: 1fr;
+        }
+
+        /* Form above the info panel on mobile */
+        .neo-contact-form-panel {
+            order: 1;
+        }
+
+        .neo-contact-info {
+            order: 2;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .neo-contact-info,
+        .neo-contact-form-panel {
+            padding: 28px 22px;
+        }
+
+        .neo-contact-form {
+            grid-template-columns: 1fr;
+        }
+
+        .neo-contact-field.full {
+            grid-column: auto;
+        }
+
+        .neo-contact-detail {
+            padding: 18px 0;
+        }
+
+        .neo-contact-icon {
+            width: 40px;
+            height: 40px;
+            font-size: 0.9rem;
+        }
+
+        .neo-contact-bottom {
+            flex-direction: column;
+            align-items: stretch;
+            padding: 28px 22px;
+        }
+
+        .neo-contact-bottom .neo-btn {
+            justify-content: center;
+            width: 100%;
+        }
+    }
+</style>
+
+<!-- ========== HERO ========== -->
+<section class="neo-hero">
+    <div class="neo-container neo-hero__grid">
+        <div class="neo-hero__text">
+            <div class="neo-section-label">Est. MMXXVI · Abuja</div>
+            <h1>Your next great<br>experience starts <em>here.</em></h1>
+            <p>
+                {% if salon and salon.description %}
+                    Have a question about our services, need help with a booking,
+                    or want to share feedback? We'd love to hear from you.
+                {% else %}
+                    Have a question, need help with a booking, or want to learn
+                    more about our grooming and spa services? Get in touch.
+                {% endif %}
+            </p>
+
+            <div class="neo-hero__cta">
+                <a href="{% url 'book_appointment' %}" class="neo-btn">
+                    <span>Book an appointment</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+                <a href="#contact-form" class="neo-btn neo-btn--ghost">
+                    <span>Send a message</span>
+                </a>
+            </div>
+
+            <ul class="neo-hero__meta">
+                <li><i class="fas fa-location-dot"></i> Abuja studio</li>
+                <li><i class="fas fa-clock"></i> Open 6 days</li>
+                <li><i class="fas fa-comments"></i> Reply in 24h</li>
+            </ul>
+        </div>
+
+        <div class="neo-hero__media">
+            <img src="{% static 'img/contact.png' %}" alt="Royal Grooming & Spa atmosphere">
+        </div>
+    </div>
+</section>
+
+<!-- ========== CONTACT ========== -->
+<section class="neo-section" id="contact">
+    <div class="neo-container">
+        <div class="neo-contact-grid">
+
+            <!-- ===== Info panel ===== -->
+            <aside class="neo-panel neo-contact-info">
+                <div class="neo-section-label">Get in touch</div>
+                <h2 class="neo-h3">We're here for you.</h2>
+
+                <p class="neo-muted" style="margin: 12px 0 28px; font-size: 0.95rem; line-height: 1.75;">
+                    Reach out to our team and we'll help you with your questions,
+                    appointments, and service enquiries.
+                </p>
+
+                <!-- Address -->
+                <div class="neo-contact-detail">
+                    <div class="neo-contact-icon">
+                        <i class="fas fa-location-dot"></i>
+                    </div>
+                    <div class="neo-contact-detail__body">
+                        <h3>Visit our salon</h3>
+                        <p>
+                            {% if salon and salon.address %}
+                                {{ salon.address|linebreaksbr }}
+                            {% else %}
+                                Contact us for our salon address.
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Phone -->
+                <div class="neo-contact-detail">
+                    <div class="neo-contact-icon">
+                        <i class="fas fa-phone"></i>
+                    </div>
+                    <div class="neo-contact-detail__body">
+                        <h3>Call us</h3>
+                        {% if salon and salon.phone_number %}
+                            <a href="tel:{{ salon.phone_number }}">{{ salon.phone_number }}</a>
+                        {% else %}
+                            <p>Phone number currently unavailable.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Email -->
+                <div class="neo-contact-detail">
+                    <div class="neo-contact-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="neo-contact-detail__body">
+                        <h3>Email us</h3>
+                        {% if salon and salon.email %}
+                            <a href="mailto:{{ salon.email }}">{{ salon.email }}</a>
+                        {% else %}
+                            <p>Email address currently unavailable.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Hours -->
+                <div class="neo-contact-detail">
+                    <div class="neo-contact-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="neo-contact-detail__body">
+                        <h3>Opening hours</h3>
+                        <p>
+                            {% if salon and salon.opening_time and salon.closing_time %}
+                                {{ salon.opening_time|time:"g:i A" }}
+                                – {{ salon.closing_time|time:"g:i A" }}
+                            {% else %}
+                                Please contact us to confirm our opening hours.
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Note -->
+                <div class="neo-contact-hours">
+                    <strong>Planning a visit?</strong><br>
+                    For the best experience, book your appointment in advance.
+                    Opening hours may vary on holidays.
+                </div>
+            </aside>
+
+            <!-- ===== Form panel ===== -->
+            <div class="neo-panel neo-contact-form-panel" id="contact-form">
+                <div class="neo-section-label">Send us a message</div>
+                <h2 class="neo-h3">Let's talk.</h2>
+
+                <p class="neo-muted" style="margin: 12px 0 28px; font-size: 0.95rem; line-height: 1.75;">
+                    Fill in the form below and send your enquiry to
+                    Royal Grooming &amp; Spa.
+                </p>
+
+                {% if messages %}
+                    <div class="neo-contact-alerts" aria-live="polite">
+                        {% for message in messages %}
+                            <div class="neo-contact-alert {% if 'success' in message.tags %}success{% else %}error{% endif %}">
+                                <i class="fas fa-{% if 'success' in message.tags %}circle-check{% else %}circle-exclamation{% endif %}"></i>
+                                <span>{{ message }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <form class="neo-contact-form"
+                      id="neoContactForm"
+                      method="post"
+                      action="{% url 'contact' %}">
+                    {% csrf_token %}
+
+                    <div class="neo-contact-field">
+                        <label for="contact-name">Full name *</label>
+                        <input type="text"
+                               id="contact-name"
+                               name="name"
+                               maxlength="150"
+                               placeholder="Your full name"
+                               autocomplete="name"
+                               value="{{ form_data.name|default:'' }}"
+                               required>
+                    </div>
+
+                    <div class="neo-contact-field">
+                        <label for="contact-email">Email address *</label>
+                        <input type="email"
+                               id="contact-email"
+                               name="email"
+                               maxlength="254"
+                               placeholder="you@example.com"
+                               autocomplete="email"
+                               value="{{ form_data.email|default:'' }}"
+                               required>
+                    </div>
+
+                    <div class="neo-contact-field">
+                        <label for="contact-phone">Phone number</label>
+                        <input type="tel"
+                               id="contact-phone"
+                               name="phone"
+                               maxlength="30"
+                               placeholder="Your phone number"
+                               autocomplete="tel"
+                               value="{{ form_data.phone|default:'' }}">
+                    </div>
+
+                    <div class="neo-contact-field">
+                        <label for="contact-subject">Subject *</label>
+                        <input type="text"
+                               id="contact-subject"
+                               name="subject"
+                               maxlength="200"
+                               placeholder="What is this about?"
+                               value="{{ form_data.subject|default:'' }}"
+                               required>
+                    </div>
+
+                    <div class="neo-contact-field full">
+                        <label for="contact-message">Your message *</label>
+                        <textarea id="contact-message"
+                                  name="message"
+                                  maxlength="5000"
+                                  placeholder="Tell us how we can help..."
+                                  required>{{ form_data.message|default:'' }}</textarea>
+                        <div class="neo-contact-counter">
+                            <span id="contactCharCount">0</span> / 5000 characters
+                        </div>
+                    </div>
+
+                    <button type="submit"
+                            class="neo-contact-submit"
+                            id="neoContactSubmit">
+                        <span id="contactSubmitText">Send message</span>
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+
+                    <p class="neo-contact-privacy">
+                        Your information will only be used to respond to your enquiry.
+                        Fields marked with * are required.
+                    </p>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ========== BOTTOM CTA ========== -->
+<section class="neo-section">
+    <div class="neo-container">
+        <div class="neo-contact-bottom">
+            <div>
+                <h2>Ready for your next <em>appointment?</em></h2>
+                <p>Explore our services and reserve a time that works for you.</p>
+            </div>
+
+            <a href="{% url 'book_appointment' %}" class="neo-btn">
+                <span>Book an appointment</span>
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        const form = document.getElementById('neoContactForm');
+        const messageField = document.getElementById('contact-message');
+        const charCount = document.getElementById('contactCharCount');
+        const submitButton = document.getElementById('neoContactSubmit');
+        const submitText = document.getElementById('contactSubmitText');
+
+        if (messageField && charCount) {
+            const updateCount = () => {
+                charCount.textContent = messageField.value.length;
+            };
+            messageField.addEventListener('input', updateCount);
+            updateCount();
+        }
+
+        if (form && submitButton && submitText) {
+            form.addEventListener('submit', function (event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    form.reportValidity();
+                    return;
+                }
+                submitButton.disabled = true;
+                submitText.textContent = 'Sending...';
+            });
+        }
+    })();
+</script>
+{% endblock %}

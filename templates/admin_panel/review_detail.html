@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Review — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+<section class="neo-workspace">
+
+    <!-- ===== Header ===== -->
+    <header class="neo-workspace__head">
+        <div>
+            <a href="{% url 'review_list' %}" class="neo-back">
+                <i class="fas fa-arrow-left"></i> Back to reviews
+            </a>
+            <div class="neo-section-label" style="margin-top: 16px;">Moderation</div>
+            <h1>Manage <em>review.</em></h1>
+            <p class="neo-muted">
+                Review customer feedback and control its website visibility.
+            </p>
+        </div>
+
+        <div class="neo-workspace__actions">
+            <span class="neo-status neo-status--{{ review.status|lower }}">
+                {{ review.get_status_display }}
+            </span>
+        </div>
+    </header>
+
+    {% if messages %}
+        <div class="neo-toasts-inline">
+            {% for message in messages %}
+                <div class="neo-toast neo-toast--{% if 'success' in message.tags %}success{% else %}error{% endif %}">
+                    <span class="neo-toast__dot"></span>
+                    <span>{{ message }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- ===== Two-column layout ===== -->
+    <div class="neo-grid-2">
+
+        <!-- ===== Customer review panel ===== -->
+        <div class="neo-panel">
+            <header class="neo-panel__head">
+                <div>
+                    <div class="neo-section-label">Feedback</div>
+                    <h2 class="neo-h3">Customer review</h2>
+                </div>
+            </header>
+
+            <!-- Customer identity -->
+            <div class="neo-review-identity">
+                <span class="neo-avatar neo-avatar--lg">
+                    {{ review.name|first|upper }}
+                </span>
+                <div class="neo-review-identity__text">
+                    <strong>{{ review.name }}</strong>
+                    <small>
+                        <a href="mailto:{{ review.email }}" class="neo-link">{{ review.email }}</a>
+                    </small>
+                </div>
+            </div>
+
+            <!-- Metadata -->
+            <dl class="neo-dl neo-dl--stack">
+                <div>
+                    <dt>Service reviewed</dt>
+                    <dd>
+                        {% if review.service %}
+                            {{ review.service.name }}
+                        {% else %}
+                            <span class="neo-muted">General experience</span>
+                        {% endif %}
+                    </dd>
+                </div>
+                <div>
+                    <dt>Date submitted</dt>
+                    <dd>{{ review.created_at|date:"M d, Y · g:i A" }}</dd>
+                </div>
+                <div>
+                    <dt>Last updated</dt>
+                    <dd>{{ review.updated_at|date:"M d, Y · g:i A" }}</dd>
+                </div>
+                <div>
+                    <dt>Current status</dt>
+                    <dd>{{ review.get_status_display }}</dd>
+                </div>
+                <div>
+                    <dt>Rating</dt>
+                    <dd>
+                        <span class="neo-quote__stars" style="font-size: 1rem; letter-spacing: 2px;">
+                            {% for star in "12345"|make_list %}
+                                {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+                            {% endfor %}
+                        </span>
+                    </dd>
+                </div>
+            </dl>
+
+            <!-- Review message -->
+            <div class="neo-staff-bio">
+                <div class="neo-section-label">Review message</div>
+                <div class="neo-notes" style="border-left-color: var(--neon);">
+                    {{ review.message|linebreaksbr }}
+                </div>
+            </div>
+
+            <!-- Previous admin response -->
+            {% if review.admin_response %}
+                <div class="neo-staff-bio">
+                    <div class="neo-section-label">Previous admin response</div>
+                    <div class="neo-notes" style="border-left-color: var(--neon);">
+                        {{ review.admin_response|linebreaksbr }}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- ===== Management form panel ===== -->
+        <div class="neo-panel">
+            <header class="neo-panel__head">
+                <div>
+                    <div class="neo-section-label">Settings</div>
+                    <h2 class="neo-h3">Review settings</h2>
+                </div>
+            </header>
+
+            <form method="POST" class="neo-form">
+                {% csrf_token %}
+
+                <div class="neo-form__grid">
+                    <div class="neo-field neo-field--full">
+                        <label for="status">Review status</label>
+                        <select name="status" id="status" class="neo-input" required>
+                            <option value="PENDING"  {% if review.status == 'PENDING'  %}selected{% endif %}>Pending</option>
+                            <option value="APPROVED" {% if review.status == 'APPROVED' %}selected{% endif %}>Approved</option>
+                            <option value="REJECTED" {% if review.status == 'REJECTED' %}selected{% endif %}>Rejected</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Feature toggle -->
+                <div class="neo-settings" style="margin-top: 20px;">
+                    <label class="neo-setting">
+                        <div class="neo-setting__text">
+                            <strong>Feature this review</strong>
+                            <span>Featured reviews appear on the homepage testimonials section. Must also be approved.</span>
+                        </div>
+                        <span class="neo-switch">
+                            <input type="checkbox"
+                                   name="is_featured"
+                                   id="is_featured"
+                                   {% if review.is_featured %}checked{% endif %}>
+                            <span class="neo-switch__track"><span class="neo-switch__thumb"></span></span>
+                        </span>
+                    </label>
+                </div>
+
+                <!-- Admin response -->
+                <div class="neo-field neo-field--full" style="margin-top: 20px;">
+                    <label for="admin_response">Admin response</label>
+                    <textarea name="admin_response"
+                              id="admin_response"
+                              class="neo-input"
+                              rows="6"
+                              placeholder="Write an internal response or a response to the customer...">{{ review.admin_response }}</textarea>
+                </div>
+
+                <div class="neo-form__submit">
+                    <a href="{% url 'review_list' %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                        <span>Cancel</span>
+                    </a>
+                    <button type="submit" class="neo-btn">
+                        <i class="fas fa-circle-check"></i>
+                        <span>Save changes</span>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Delete zone -->
+            <div class="neo-review-delete-zone">
+                <div class="neo-review-delete-zone__head">
+                    <div class="neo-section-label">Danger zone</div>
+                    <h3>Delete review</h3>
+                    <p class="neo-muted">
+                        This permanently removes the customer's review. This action cannot be undone.
+                    </p>
+                </div>
+
+                <form method="POST"
+                      action="{% url 'review_delete' review.id %}"
+                      onsubmit="return confirm('Are you sure you want to permanently delete this review?');">
+                    {% csrf_token %}
+                    <button type="submit" class="neo-btn neo-btn--danger neo-btn--sm">
+                        <i class="fas fa-trash"></i>
+                        <span>Delete review</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+{% endblock %}

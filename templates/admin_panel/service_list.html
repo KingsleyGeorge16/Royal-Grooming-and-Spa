@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}Services — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+<section class="neo-workspace">
+
+    <header class="neo-workspace__head">
+        <div>
+            <a href="{% url 'admin_dashboard' %}" class="neo-back">
+                <i class="fas fa-arrow-left"></i> Back to dashboard
+            </a>
+            <div class="neo-section-label" style="margin-top: 16px;">Catalogue</div>
+            <h1>Your <em>services.</em></h1>
+            <p class="neo-muted">Manage the treatments and services offered by your salon.</p>
+        </div>
+        <div class="neo-workspace__actions">
+            <a href="{% url 'category_list' %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                <i class="fas fa-tags"></i>
+                <span>Categories</span>
+            </a>
+            <a href="{% url 'service_create' %}" class="neo-btn neo-btn--sm">
+                <i class="fas fa-plus"></i>
+                <span>Add service</span>
+            </a>
+        </div>
+    </header>
+
+    {% if messages %}
+        <div class="neo-toasts-inline">
+            {% for message in messages %}
+                <div class="neo-toast neo-toast--{{ message.tags|default:'info' }}">
+                    <span class="neo-toast__dot"></span>
+                    <span>{{ message }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if services %}
+        <div class="neo-table-wrap">
+            <table class="neo-table">
+                <thead>
+                    <tr>
+                        <th>Service</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                        <th class="neo-table__actions-col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for service in services %}
+                        <tr>
+                            <td>
+                                <div class="neo-table__profile">
+                                    {% if service.image %}
+                                        <img src="{{ service.image.url }}" alt="{{ service.name }}" class="neo-table__photo neo-table__photo--square">
+                                    {% else %}
+                                        <span class="neo-table__icon">
+                                            {{ service.name|first|upper }}
+                                        </span>
+                                    {% endif %}
+                                    <div class="neo-table__profile-text">
+                                        <strong>{{ service.name }}</strong>
+                                        <small>{{ service.description|truncatechars:70|default:"No description" }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="neo-tag neo-tag--role">{{ service.category.name }}</span>
+                            </td>
+                            <td>
+                                <strong class="neo-price">₦{{ service.price|floatformat:2 }}</strong>
+                            </td>
+                            <td>
+                                <span class="neo-duration">
+                                    <i class="fas fa-clock"></i>
+                                    {{ service.duration_minutes }} min
+                                </span>
+                            </td>
+                            <td>
+                                {% if service.is_active and service.category.is_active %}
+                                    <span class="neo-badge neo-badge--on">
+                                        <span class="neo-dot neo-dot--on"></span> Active
+                                    </span>
+                                {% elif not service.category.is_active %}
+                                    <span class="neo-badge neo-badge--off">
+                                        <span class="neo-dot neo-dot--off"></span> Category inactive
+                                    </span>
+                                {% else %}
+                                    <span class="neo-badge neo-badge--off">
+                                        <span class="neo-dot neo-dot--off"></span> Inactive
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="neo-table__actions">
+                                    <a href="{% url 'service_detail' service.id %}" class="neo-table__action">View</a>
+                                    <a href="{% url 'service_edit' service.id %}" class="neo-table__action">Edit</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="neo-panel">
+            <div class="neo-empty">
+                <div class="neo-empty__icon"><i class="fas fa-scissors"></i></div>
+                <h3>No services yet</h3>
+                <p>Add your first barbering or spa service.</p>
+                <a href="{% url 'service_create' %}" class="neo-btn neo-btn--sm" style="margin-top: 12px;">
+                    <i class="fas fa-plus"></i>
+                    <span>Add service</span>
+                </a>
+            </div>
+        </div>
+    {% endif %}
+
+</section>
+{% endblock %}

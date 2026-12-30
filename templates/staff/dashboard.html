@@ -1,0 +1,308 @@
+{% extends 'base.html' %}
+{% block title %}My Workspace — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+<section class="neo-workspace">
+
+    <!-- ===== Header ===== -->
+    <header class="neo-workspace__head">
+        <div>
+            <div class="neo-section-label">Staff workspace</div>
+            <h1>
+                Welcome back, <em>{{ request.user.first_name }}.</em>
+            </h1>
+            <p class="neo-muted">Here's your day at a glance.</p>
+        </div>
+
+        <div class="neo-identity">
+            {% if staff.profile_photo %}
+                <img src="{{ staff.profile_photo.url }}"
+                     alt="{{ request.user.get_full_name }}"
+                     class="neo-avatar-img">
+            {% else %}
+                <span class="neo-avatar">
+                    {{ request.user.first_name|first|upper }}
+                </span>
+            {% endif %}
+
+            <div class="neo-identity__text">
+                <strong>{{ request.user.get_full_name }}</strong>
+                <small>{{ request.user.get_role_display }}</small>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== Stats ===== -->
+    <section class="neo-stats">
+        <div class="neo-stat">
+            <span class="neo-stat__k">Today</span>
+            <strong class="neo-stat__v">{{ today_appointments|length }}</strong>
+            <span class="neo-stat__l">appointments</span>
+        </div>
+
+        <div class="neo-stat">
+            <span class="neo-stat__k">Upcoming</span>
+            <strong class="neo-stat__v">{{ upcoming_appointments|length }}</strong>
+            <span class="neo-stat__l">bookings</span>
+        </div>
+
+        <div class="neo-stat">
+            <span class="neo-stat__k">Completed</span>
+            <strong class="neo-stat__v">{{ completed_count }}</strong>
+            <span class="neo-stat__l">services</span>
+        </div>
+
+        <div class="neo-stat neo-stat--accent">
+            <span class="neo-stat__k">Earnings</span>
+            <strong class="neo-stat__v">₦{{ earnings|floatformat:0 }}</strong>
+            <span class="neo-stat__l">all-time</span>
+        </div>
+    </section>
+
+    <!-- ===== Two-column grid ===== -->
+    <section class="neo-grid-2" id="schedule">
+
+        <!-- ===== Schedule ===== -->
+        <div class="neo-panel">
+            <header class="neo-panel__head">
+                <div>
+                    <div class="neo-section-label">Your hours</div>
+                    <h2 class="neo-h3">Weekly schedule</h2>
+                </div>
+
+                {% if staff.is_available %}
+                    <span class="neo-pill neo-pill--live">
+                        <span class="neo-pill__dot"></span> Active
+                    </span>
+                {% else %}
+                    <span class="neo-pill">Unavailable</span>
+                {% endif %}
+            </header>
+
+            {% if schedules %}
+                <ul class="neo-schedule">
+                    {% for schedule in schedules %}
+                        <li class="neo-schedule__row {% if schedule.is_day_off %}is-day-off{% endif %} {% if schedule.is_today %}is-today{% endif %}">
+                            <div class="neo-schedule__day-col">
+                                <span class="neo-schedule__day">
+                                    {{ schedule.get_day_of_week_display }}
+                                </span>
+                
+                                {% if schedule.is_today %}
+                                    <span class="neo-schedule__today-tag">Today</span>
+                                {% endif %}
+                            </div>
+                
+                            {% if schedule.is_day_off %}
+                                <span class="neo-schedule__off">
+                                    <i class="fas fa-moon"></i>
+                                    <span>Day off</span>
+                                </span>
+                            {% else %}
+                                <span class="neo-schedule__time">
+                                    <i class="fas fa-clock neo-schedule__time-icon"></i>
+                
+                                    <span class="neo-schedule__time-range">
+                                        <strong>{{ schedule.start_time|time:"g:i A" }}</strong>
+                                        <em>—</em>
+                                        <strong>{{ schedule.end_time|time:"g:i A" }}</strong>
+                                    </span>
+                                </span>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="neo-empty">
+                    <div class="neo-empty__icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3>No schedule yet</h3>
+                    <p>Your working hours haven't been configured.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- ===== Profile ===== -->
+        <div class="neo-panel">
+            <header class="neo-panel__head">
+                <div>
+                    <div class="neo-section-label">Profile</div>
+                    <h2 class="neo-h3">{{ request.user.get_full_name }}</h2>
+                </div>
+            </header>
+
+            <div class="neo-profile">
+                {% if staff.profile_photo %}
+                    <img src="{{ staff.profile_photo.url }}"
+                         alt="{{ request.user.get_full_name }}"
+                         class="neo-profile__photo">
+                {% else %}
+                    <span class="neo-avatar neo-avatar--lg">
+                        {{ request.user.first_name|first|upper }}
+                    </span>
+                {% endif %}
+
+                <p class="neo-muted">
+                    {{ staff.job_title|default:"Salon staff" }}
+                </p>
+            </div>
+
+            <dl class="neo-dl">
+                <div>
+                    <dt>Experience</dt>
+                    <dd>{{ staff.years_of_experience }} yrs</dd>
+                </div>
+                <div>
+                    <dt>Specialization</dt>
+                    <dd>{{ staff.specialization|default:"General" }}</dd>
+                </div>
+                {% if staff.bio %}
+                    <div>
+                        <dt>Bio</dt>
+                        <dd>{{ staff.bio }}</dd>
+                    </div>
+                {% endif %}
+                <div>
+                    <dt>Status</dt>
+                    <dd>
+                        {% if staff.is_available %}
+                            <span class="neo-dot neo-dot--on"></span> Available
+                        {% else %}
+                            <span class="neo-dot neo-dot--off"></span> Unavailable
+                        {% endif %}
+                    </dd>
+                </div>
+            </dl>
+        </div>
+    </section>
+
+    <!-- ===== Appointments ===== -->
+    <section class="neo-panel neo-panel--wide">
+        <header class="neo-panel__head">
+            <div>
+                <div class="neo-section-label">Calendar</div>
+                <h2 class="neo-h3">Upcoming appointments</h2>
+            </div>
+
+            <span class="neo-pill">
+                {{ upcoming_appointments|length }} scheduled
+            </span>
+        </header>
+
+        {% if upcoming_appointments %}
+            <div class="neo-appointment-list">
+                {% for appointment in upcoming_appointments|slice:":5" %}
+                    <div class="neo-appointment-card">
+
+                        <!-- Date block -->
+                        <div class="neo-appointment-card__date">
+                            <span class="neo-appointment-card__day">
+                                {{ appointment.appointment_date|date:"d" }}
+                            </span>
+                            <span class="neo-appointment-card__month">
+                                {{ appointment.appointment_date|date:"M" }}
+                            </span>
+                        </div>
+
+                        <!-- Content -->
+                        <div class="neo-appointment-card__content">
+
+                            <div class="neo-appointment-card__top">
+                                <div class="neo-appointment-card__heading">
+                                    <h3>{{ appointment.customer_name }}</h3>
+                                    <p>{{ appointment.service.name }}</p>
+                                </div>
+
+                                <span class="neo-status neo-status--{{ appointment.status|lower }}">
+                                    {{ appointment.get_status_display }}
+                                </span>
+                            </div>
+
+                            <div class="neo-appointment-card__details">
+                                <span>
+                                    <i class="fas fa-clock"></i>
+                                    {{ appointment.start_time|time:"g:i A" }}
+                                    {% if appointment.end_time %}
+                                        – {{ appointment.end_time|time:"g:i A" }}
+                                    {% endif %}
+                                </span>
+
+                                <span>
+                                    {% if appointment.location == 'IN_SHOP' %}
+                                        <i class="fas fa-store"></i> In-shop
+                                    {% else %}
+                                        <i class="fas fa-house"></i> Home service
+                                    {% endif %}
+                                </span>
+
+                                <span>
+                                    <i class="fas fa-credit-card"></i>
+                                    {{ appointment.get_payment_status_display }}
+                                </span>
+                            </div>
+
+                            <div class="neo-appointment-card__actions">
+                                <a href="{% url 'staff_appointment_detail' appointment.id %}"
+                                   class="neo-btn neo-btn--sm">
+                                    <span>View</span>
+                                    <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </div>
+
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% if upcoming_appointments|length > 2 %}
+                <div class="neo-panel__footer">
+                    <a href="{% url 'staff_appointments' %}" class="neo-btn">
+                        <span>View all appointments</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            {% endif %}
+
+        {% else %}
+            <div class="neo-empty">
+                <div class="neo-empty__icon">
+                    <i class="fas fa-calendar-xmark"></i>
+                </div>
+                <h3>Nothing on the books</h3>
+                <p>New bookings assigned to you will appear here.</p>
+            </div>
+        {% endif %}
+
+        <div class="neo-panel__footer">
+            <a href="{% url 'staff_appointments' %}" class="neo-btn">
+                <span>View all appointments</span>
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </section>
+
+    <section class="neo-actions">
+        <a href="{% url 'notification_list' %}" class="neo-action">
+            <div class="neo-action__icon"><i class="fas fa-comment"></i></div>
+            <div class="neo-action__text">
+                <strong>Notifications</strong>
+                {% if unread_notifications_count %}
+                    <span class="neo-notification-badge">
+                        {{ unread_notifications_count }}
+                    </span>
+                {% endif %}
+            </div>
+            <i class="fas fa-arrow-right neo-action__arrow"></i>
+        </a>
+        <a href="{% url 'staff_profile' %}" class="neo-action">
+            <div class="neo-action__icon"><i class="fas fa-user"></i></div>
+            <div class="neo-action__text">
+                <strong>Profile</strong>
+            </div>
+            <i class="fas fa-arrow-right neo-action__arrow"></i>
+        </a>
+    </section>
+
+</section>
+{% endblock %}

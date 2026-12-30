@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Delete {{ staff.user.get_full_name }} — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+<section class="neo-workspace neo-workspace--narrow">
+
+    <a href="{% url 'staff_detail' staff.id %}" class="neo-back">
+        <i class="fas fa-arrow-left"></i> Back to profile
+    </a>
+
+    {% if appointment_count > 0 %}
+        <div class="neo-confirm neo-confirm--danger">
+            <div class="neo-confirm__icon"><i class="fas fa-xmark"></i></div>
+
+            <div class="neo-confirm__body">
+                <div class="neo-section-label">Permanent action</div>
+                <h1>Cannot delete <em>{{ staff.user.get_full_name }}.</em></h1>
+
+                <p class="neo-muted">
+                    This staff member has appointment records attached
+                    to their account, so they can't be removed without
+                    breaking historical data.
+                </p>
+
+                <div class="neo-confirm__panel">
+                    <div class="neo-section-label">Conflict detected</div>
+                    <p class="neo-confirm__count">
+                        <strong>{{ appointment_count }}</strong>
+                        appointment record{{ appointment_count|pluralize }}
+                    </p>
+                    <p class="neo-muted">
+                        We recommend deactivating the account instead —
+                        it hides them from new bookings while preserving
+                        every appointment they've ever handled.
+                    </p>
+                </div>
+
+                <div class="neo-confirm__actions">
+                    <a href="{% url 'staff_detail' staff.id %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                        <span>Go back</span>
+                    </a>
+                    <a href="{% url 'staff_deactivate' staff.id %}" class="neo-btn neo-btn--warn">
+                        <i class="fas fa-ban"></i>
+                        <span>Deactivate instead</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="neo-confirm neo-confirm--danger">
+            <div class="neo-confirm__icon"><i class="fas fa-xmark"></i></div>
+
+            <div class="neo-confirm__body">
+                <div class="neo-section-label">Permanent action</div>
+                <h1>Delete <em>{{ staff.user.get_full_name }}?</em></h1>
+
+                <p class="neo-muted">
+                    This action cannot be undone. The staff account and
+                    profile will be permanently removed from the system.
+                </p>
+
+                <div class="neo-confirm__panel">
+                    <div class="neo-section-label">What will be deleted</div>
+                    <ul class="neo-confirm__list">
+                        <li>The user account</li>
+                        <li>The staff profile</li>
+                        <li>The staff schedule</li>
+                        <li class="neo-confirm__list-item--warning">This action cannot be reversed</li>
+                    </ul>
+                </div>
+
+                <form method="POST" class="neo-confirm__actions">
+                    {% csrf_token %}
+                    <a href="{% url 'staff_detail' staff.id %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                        <span>Cancel</span>
+                    </a>
+                    <button type="submit" class="neo-btn neo-btn--danger">
+                        <i class="fas fa-trash"></i>
+                        <span>Permanently delete</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+
+</section>
+{% endblock %}

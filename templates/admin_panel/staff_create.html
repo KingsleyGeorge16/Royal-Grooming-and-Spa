@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block title %}Add staff — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+<section class="neo-workspace">
+
+    <header class="neo-workspace__head">
+        <div>
+            <a href="{% url 'staff_list' %}" class="neo-back">
+                <i class="fas fa-arrow-left"></i> Back to staffs
+            </a>
+            <div class="neo-section-label" style="margin-top: 16px;">Onboarding</div>
+            <h1>Add a <em>new staff member.</em></h1>
+            <p class="neo-muted">
+                A username and temporary password will be emailed to them automatically.
+            </p>
+        </div>
+        <a href="{% url 'staff_list' %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+            <i class="fas fa-arrow-left"></i>
+            <span>Back to staff</span>
+        </a>
+    </header>
+
+    <div class="neo-panel">
+        <form method="POST" enctype="multipart/form-data" class="neo-form">
+            {% csrf_token %}
+
+            <div class="neo-form__section">
+                <div class="neo-section-label">01 — Identity</div>
+                <div class="neo-form__grid">
+                    <div class="neo-field">
+                        <label for="first_name">First name</label>
+                        <input type="text" id="first_name" name="first_name" class="neo-input" placeholder="Ada" required>
+                    </div>
+                    <div class="neo-field">
+                        <label for="last_name">Last name</label>
+                        <input type="text" id="last_name" name="last_name" class="neo-input" placeholder="Okafor" required>
+                    </div>
+                    <div class="neo-field">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" class="neo-input" placeholder="ada@noir.studio" required>
+                    </div>
+                    <div class="neo-field">
+                        <label for="phone_number">Phone</label>
+                        <input type="text" id="phone_number" name="phone_number" class="neo-input" placeholder="+234 ...">
+                    </div>
+                </div>
+            </div>
+
+            <div class="neo-form__section">
+                <div class="neo-section-label">02 — Role</div>
+                <div class="neo-form__grid">
+                    <div class="neo-field">
+                        <label for="role">Role</label>
+                        <select id="role" name="role" class="neo-input" required>
+                            <option value="">Select role…</option>
+                            <option value="BARBER">Barber</option>
+                            <option value="SPA_ATTENDANT">Spa attendant</option>
+                            <option value="RECEPTIONIST">Receptionist</option>
+                            <option value="OTHER_STAFF">Other staff</option>
+                            <option value="ADMIN">Admin</option>
+                        </select>
+                    </div>
+                    <div class="neo-field">
+                        <label for="job_title">Job title</label>
+                        <input type="text" id="job_title" name="job_title" class="neo-input" placeholder="e.g. Senior barber">
+                    </div>
+                </div>
+            </div>
+
+            <div class="neo-form__section">
+                <div class="neo-section-label">03 — Craft</div>
+                <div class="neo-form__grid">
+                    <div class="neo-field">
+                        <label for="specialization">Specialization</label>
+                        <input type="text" id="specialization" name="specialization" class="neo-input" placeholder="Fades, beard styling">
+                    </div>
+                    <div class="neo-field">
+                        <label for="years_of_experience">Years of experience</label>
+                        <input type="number" id="years_of_experience" name="years_of_experience" class="neo-input" min="0" value="0">
+                    </div>
+                </div>
+            </div>
+
+            <div class="neo-form__section">
+                <div class="neo-section-label">04 — Portrait</div>
+                <div class="neo-field">
+                    <label for="profile_photo">Profile photo</label>
+                    <input type="file" id="profile_photo" name="profile_photo" class="neo-input neo-input--file" accept="image/*">
+                    <small class="neo-hint">
+                        <i class="fas fa-circle-info"></i>
+                        Square image works best. Under 2 MB.
+                    </small>
+                </div>
+            </div>
+
+            <div class="neo-form__submit">
+                <p class="neo-hint">
+                    <i class="fas fa-envelope"></i>
+                    On save, we'll create their account and email them a temporary password.
+                </p>
+                <button type="submit" class="neo-btn">
+                    <span>Create staff member</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+
+</section>
+{% endblock %}

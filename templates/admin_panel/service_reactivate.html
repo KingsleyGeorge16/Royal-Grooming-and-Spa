@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Reactivate Service — Royal Grooming & Spa{% endblock %}
+
+{% block content %}
+<section class="neo-workspace neo-workspace--narrow">
+
+    <a href="{% url 'service_detail' service.id %}" class="neo-back">
+        <i class="fas fa-arrow-left"></i> Back to service
+    </a>
+
+    <div class="neo-confirm neo-confirm--sage">
+        <div class="neo-confirm__icon"><i class="fas fa-check"></i></div>
+
+        <div class="neo-confirm__body">
+            <div class="neo-section-label">Service action</div>
+            <h1>Reactivate <em>{{ service.name }}?</em></h1>
+
+            <p class="neo-muted">
+                This service will become available for new bookings again, provided its category is active.
+            </p>
+
+            <div class="neo-confirm__panel">
+                <div class="neo-section-label">What will happen</div>
+                <ul class="neo-confirm__list">
+                    <li>The service will be visible on the public booking page</li>
+                    <li>Staff will be able to be assigned this service</li>
+                    <li>New appointments can be booked</li>
+                </ul>
+            </div>
+
+            <form method="POST" class="neo-confirm__actions">
+                {% csrf_token %}
+                <a href="{% url 'service_detail' service.id %}" class="neo-btn neo-btn--ghost neo-btn--sm">
+                    <span>Cancel</span>
+                </a>
+                <button type="submit" class="neo-btn neo-btn--sage">
+                    <i class="fas fa-circle-check"></i>
+                    <span>Reactivate service</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+</section>
+{% endblock %}
