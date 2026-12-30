@@ -151,6 +151,210 @@
     </div>
 
 
+    <!-- PAYMENT OVERVIEW -->
+    <div class="neo-customers__section-label">
+        <span class="neo-section-label">Payment Overview</span>
+    </div>
+
+    <div class="neo-stats-grid neo-customer-payment__stats">
+
+        <!-- TOTAL PAID -->
+        <div class="neo-stat-card neo-stat-card--total">
+
+            <span class="neo-stat-card__label">
+                <i class="fas fa-wallet"></i>
+                Total Paid
+            </span>
+
+            <strong class="neo-stat-card__value">
+                ₦{{ total_paid|floatformat:2 }}
+            </strong>
+
+            <small class="neo-stat-card__hint">
+                Successful payments
+            </small>
+
+        </div>
+
+
+        <!-- OUTSTANDING -->
+        <div class="neo-stat-card neo-stat-card--new">
+
+            <span class="neo-stat-card__label">
+                <i class="fas fa-hourglass-half"></i>
+                Outstanding
+            </span>
+
+            <strong class="neo-stat-card__value">
+                ₦{{ outstanding_amount|floatformat:2 }}
+            </strong>
+
+            <small class="neo-stat-card__hint">
+                Unpaid, pending or failed
+            </small>
+
+        </div>
+
+
+        <!-- REFUNDED -->
+        <div class="neo-stat-card neo-stat-card--no-bookings">
+
+            <span class="neo-stat-card__label">
+                <i class="fas fa-rotate-left"></i>
+                Refunded
+            </span>
+
+            <strong class="neo-stat-card__value">
+                ₦{{ refunded_amount|floatformat:2 }}
+            </strong>
+
+            <small class="neo-stat-card__hint">
+                Refunded payments
+            </small>
+
+        </div>
+
+
+        <!-- TRANSACTIONS -->
+        <div class="neo-stat-card neo-stat-card--returning">
+
+            <span class="neo-stat-card__label">
+                <i class="fas fa-receipt"></i>
+                Transactions
+            </span>
+
+            <strong class="neo-stat-card__value">
+                {{ total_transactions }}
+            </strong>
+
+            <small class="neo-stat-card__hint">
+                Total payment records
+            </small>
+
+        </div>
+
+    </div>
+
+
+    <!-- PAYMENT HISTORY -->
+    <div class="neo-panel neo-customer-detail__history">
+
+        <div class="neo-panel__head">
+            <div class="neo-panel__head-left">
+                <span class="neo-panel__icon">
+                    <i class="fas fa-receipt"></i>
+                </span>
+                <div>
+                    <h2>Payment History</h2>
+                    <p class="neo-panel__sub">
+                        All payment transactions associated with this customer.
+                    </p>
+                </div>
+            </div>
+
+            <span class="neo-customers__badge">
+                <i class="fas fa-exchange-alt"></i>
+                {{ total_transactions }} Transactions
+            </span>
+        </div>
+
+        {% if payments %}
+
+            <div class="neo-table-wrapper">
+                <table class="neo-table neo-customer-payment__table">
+                    <thead>
+                        <tr>
+                            <th>Transaction Reference</th>
+                            <th>Service</th>
+                            <th>Method</th>
+                            <th>Date</th>
+                            <th class="is-num">Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for payment in payments %}
+                            <tr>
+                                <!-- REFERENCE -->
+                                <td>
+                                    <span class="neo-customer-payment__reference">
+                                        <i class="fas fa-hashtag"></i>
+                                        {{ payment.transaction_reference|default:"—" }}
+                                    </span>
+                                </td>
+
+                                <!-- SERVICE -->
+                                <td>
+                                    <span class="neo-customer-payment__service">
+                                        {{ payment.appointment.service.name }}
+                                    </span>
+                                </td>
+
+                                <!-- METHOD -->
+                                <td>
+                                    <span class="neo-customer-payment__method">
+                                        <i class="fas fa-credit-card"></i>
+                                        {{ payment.method }}
+                                    </span>
+                                </td>
+
+                                <!-- DATE -->
+                                <td>
+                                    <span class="neo-customer-payment__date">
+                                        <i class="far fa-calendar-alt"></i>
+                                        {{ payment.paid_at|date:"d M Y, g:i A"|default:"—" }}
+                                    </span>
+                                </td>
+
+                                <!-- AMOUNT -->
+                                <td class="is-num">
+                                    <span class="neo-customer-payment__amount">
+                                        ₦{{ payment.amount|floatformat:2 }}
+                                    </span>
+                                </td>
+
+                                <!-- STATUS -->
+                                <td>
+                                    <span class="neo-customer-payment__status
+                                        {% if payment.status == 'PAID' %}
+                                            is-paid
+                                        {% elif payment.status == 'REFUNDED' %}
+                                            is-refunded
+                                        {% elif payment.status == 'FAILED' %}
+                                            is-failed
+                                        {% elif payment.status == 'PENDING' %}
+                                            is-pending
+                                        {% else %}
+                                            is-unpaid
+                                        {% endif %}">
+                                        <span class="status-dot"></span>
+                                        {{ payment.get_status_display }}
+                                    </span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% else %}
+
+            <div class="neo-empty-state">
+                <div class="neo-empty-state__icon-wrap">
+                    <i class="fas fa-receipt neo-empty-state__icon"></i>
+                </div>
+                <h3>No Payment History</h3>
+                <p>
+                    This customer does not have any recorded payment transactions yet.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
     <!-- APPOINTMENT HISTORY -->
     <div class="neo-panel neo-customer-detail__history">
 

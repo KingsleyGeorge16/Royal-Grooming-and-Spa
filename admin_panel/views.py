@@ -3990,6 +3990,7 @@ def customer_list(request):
     )
 
 
+
 @owner_required
 def customer_detail(request, customer_id):
 
@@ -3998,6 +3999,7 @@ def customer_detail(request, customer_id):
         id=customer_id
     )
 
+    # APPOINTMENT HISTORY
     appointments = customer.appointments.select_related(
         'service',
         'staff',
@@ -4027,13 +4029,64 @@ def customer_detail(request, customer_id):
         ]
     ).count()
 
+    # PAYMENT HISTORY
+    payments = Payment.objects.filter(
+        appointment__customer=customer
+    ).select_related(
+        'appointment',
+        'appointment__service'
+    ).order_by(
+        '-created_at'
+    )
+
+    # PAYMENT STATISTICS
+    payment_statistics = payments.aggregate(
+        total_paid=Sum(
+            'amount',
+            filter=Q(status='PAID')
+        ),
+        outstanding_amount=Sum(
+            'amount',
+            filter=Q(
+                status__in=[
+                    'UNPAID',
+                    'PENDING',
+                    'FAILED',
+                ]
+            )
+        ),
+        refunded_amount=Sum(
+            'amount',
+            filter=Q(status='REFUNDED')
+        )
+    )
+
+    total_paid = payment_statistics['total_paid'] or 0
+
+    outstanding_amount = (
+        payment_statistics['outstanding_amount'] or 0
+    )
+
+    refunded_amount = payment_statistics['refunded_amount'] or 0
+
+    total_transactions = payments.count()
+
     context = {
         'customer': customer,
+
+        # APPOINTMENTS
         'appointments': appointments,
         'total_appointments': total_appointments,
         'completed_appointments': completed_appointments,
         'cancelled_appointments': cancelled_appointments,
         'upcoming_appointments': upcoming_appointments,
+
+        # PAYMENTS
+        'payments': payments,
+        'total_paid': total_paid,
+        'outstanding_amount': outstanding_amount,
+        'refunded_amount': refunded_amount,
+        'total_transactions': total_transactions,
     }
 
     return render(
@@ -4041,6 +4094,7 @@ def customer_detail(request, customer_id):
         'admin_panel/customer_detail.html',
         context
     )
+
 
 
 

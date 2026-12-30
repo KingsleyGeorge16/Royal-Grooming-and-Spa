@@ -12198,6 +12198,393 @@ body.neo-light .neo-aa-field input[type="time"]::-webkit-calendar-picker-indicat
     background: rgba(240, 180, 41, 0.12);
     border: 1px solid rgba(240, 180, 41, 0.3);
 }
+/* ============================================================
+   PAYMENT HISTORY — REDESIGNED (DARK THEME)
+   Scoped under .neo-customer-detail__history
+   ============================================================ */
+
+   .neo-customer-detail__history {
+    /* ===== BROWN & BLACK PALETTE — mirrored from :root ===== */
+    --ph-bg: #0b0b0f;                        /* --bg-dark */
+    --ph-card: #13131a;                      /* --bg-soft */
+    --ph-elevated: #1a1a24;                  /* --bg-card */
+    --ph-border: rgba(255, 255, 255, 0.06);  /* --border-subtle */
+    --ph-text: #f0eef7;                      /* --text-light */
+    --ph-text-sec: #a8a5b2;                  /* --text-muted */
+    --ph-text-muted: #7d7a88;                /* slightly darker than --text-muted */
+    --ph-accent: #c9974a;                    /* --neon (amber-brass) */
+    --ph-accent-bright: #e0b06a;             /* --neon-bright */
+    --ph-accent-deep: #8a5a2b;               /* --neon-deep */
+    --ph-accent-orange: #b8651f;             /* --accent-orange */
+    --ph-glow: rgba(201, 151, 74, 0.35);     /* --neon-glow */
+    --ph-soft: rgba(201, 151, 74, 0.08);     /* --neon-soft */
+
+    --ph-gradient: linear-gradient(145deg, var(--ph-accent-bright), var(--ph-accent-deep));
+    --ph-radius: 24px;
+    --ph-radius-sm: 12px;
+    --ph-transition: 0.25s ease;
+
+    background: var(--ph-bg);
+    border: 1px solid var(--ph-border);
+    border-radius: var(--ph-radius);
+    padding: 1.75rem;
+    color: var(--ph-text);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- PANEL HEAD ---------- */
+.neo-customer-detail__history .neo-panel__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.75rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--ph-border);
+}
+
+.neo-customer-detail__history .neo-panel__head-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.neo-customer-detail__history .neo-panel__icon {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: var(--neon-soft);
+    border: 1px solid var(--neon);
+    color: var(--ph-accent);
+    font-size: 1.2rem;
+}
+
+.neo-customer-detail__history .neo-panel__head h2 {
+    margin: 0 0 0.35rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ph-text);
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+}
+
+.neo-customer-detail__history .neo-panel__sub {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ph-text-muted);
+    line-height: 1.5;
+}
+
+/* ---------- BADGE ---------- */
+.neo-customer-detail__history .neo-customers__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: 999px;
+    background: var(--neon-soft);
+    border: 1px solid var(--neon);
+    color: var(--ph-accent);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+.neo-customer-detail__history .neo-customers__badge i {
+    font-size: 0.8rem;
+    opacity: 0.9;
+}
+
+/* ---------- TABLE WRAPPER ---------- */
+.neo-customer-detail__history .neo-table-wrapper {
+    overflow-x: auto;
+    border-radius: var(--ph-radius-sm);
+    border: 1px solid var(--ph-border);
+    background: var(--ph-card);
+    -webkit-overflow-scrolling: touch;
+}
+
+.neo-customer-detail__history .neo-table-wrapper::-webkit-scrollbar {
+    height: 8px;
+}
+
+.neo-customer-detail__history .neo-table-wrapper::-webkit-scrollbar-track {
+    background: var(--ph-bg);
+}
+
+.neo-customer-detail__history .neo-table-wrapper::-webkit-scrollbar-thumb {
+    background: var(--ph-border);
+    border-radius: 8px;
+}
+
+.neo-customer-detail__history .neo-table-wrapper::-webkit-scrollbar-thumb:hover {
+    background: var(--ph-accent);
+}
+
+/* ---------- TABLE ---------- */
+.neo-customer-detail__history .neo-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    min-width: 760px;
+}
+
+.neo-customer-detail__history .neo-table thead th {
+    text-align: left;
+    padding: 0.95rem 1.1rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ph-text-muted);
+    background: var(--ph-elevated);
+    border-bottom: 1px solid var(--ph-border);
+    white-space: nowrap;
+}
+
+.neo-customer-detail__history .neo-table thead th.is-num {
+    text-align: right;
+}
+
+.neo-customer-detail__history .neo-table tbody tr {
+    border-bottom: 1px solid var(--ph-border);
+    transition: var(--ph-transition);
+}
+
+.neo-customer-detail__history .neo-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.neo-customer-detail__history .neo-table tbody tr:hover {
+    background: rgba(0, 224, 255, 0.04);
+}
+
+.neo-customer-detail__history .neo-table tbody td {
+    padding: 1rem 1.1rem;
+    vertical-align: middle;
+    color: var(--ph-text-sec);
+}
+
+.neo-customer-detail__history .neo-table tbody td.is-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- CELL CONTENT ---------- */
+.neo-customer-detail__history .neo-customer-payment__reference {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ph-accent);
+    background: rgba(0, 224, 255, 0.08);
+    padding: 0.3rem 0.65rem;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 224, 255, 0.18);
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+}
+
+.neo-customer-detail__history .neo-customer-payment__reference i {
+    font-size: 0.7rem;
+    opacity: 0.7;
+}
+
+.neo-customer-detail__history .neo-customer-payment__service {
+    font-weight: 500;
+    color: var(--ph-text);
+}
+
+.neo-customer-detail__history .neo-customer-payment__method,
+.neo-customer-detail__history .neo-customer-payment__date {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--ph-text-sec);
+    font-size: 0.85rem;
+}
+
+.neo-customer-detail__history .neo-customer-payment__method i,
+.neo-customer-detail__history .neo-customer-payment__date i {
+    color: var(--ph-text-muted);
+    font-size: 0.8rem;
+}
+
+.neo-customer-detail__history .neo-customer-payment__amount {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--ph-text);
+    letter-spacing: -0.01em;
+}
+
+/* ---------- STATUS PILLS ---------- */
+.neo-customer-detail__history .neo-customer-payment__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    border: 1px solid transparent;
+}
+
+.neo-customer-detail__history .neo-customer-payment__status .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 8px currentColor;
+    flex-shrink: 0;
+}
+
+/* PAID */
+.neo-customer-detail__history .neo-customer-payment__status.is-paid {
+    color: #34d399;
+    background: rgba(52, 211, 153, 0.1);
+    border-color: rgba(52, 211, 153, 0.3);
+}
+
+/* REFUNDED */
+.neo-customer-detail__history .neo-customer-payment__status.is-refunded {
+    color: #60a5fa;
+    background: rgba(96, 165, 250, 0.1);
+    border-color: rgba(96, 165, 250, 0.3);
+}
+
+/* FAILED */
+.neo-customer-detail__history .neo-customer-payment__status.is-failed {
+    color: #f87171;
+    background: rgba(248, 113, 113, 0.1);
+    border-color: rgba(248, 113, 113, 0.3);
+}
+
+/* PENDING */
+.neo-customer-detail__history .neo-customer-payment__status.is-pending {
+    color: #fbbf24;
+    background: rgba(251, 191, 36, 0.1);
+    border-color: rgba(251, 191, 36, 0.3);
+}
+
+/* UNPAID / DEFAULT */
+.neo-customer-detail__history .neo-customer-payment__status.is-unpaid {
+    color: #9ca3af;
+    background: rgba(156, 163, 175, 0.1);
+    border-color: rgba(156, 163, 175, 0.25);
+}
+
+/* ---------- EMPTY STATE ---------- */
+.neo-customer-detail__history .neo-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 3.5rem 1.5rem;
+    background: var(--ph-card);
+    border: 1px dashed var(--ph-border);
+    border-radius: var(--ph-radius-sm);
+}
+
+.neo-customer-detail__history .neo-empty-state__icon-wrap {
+    width: 72px;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: linear-gradient(145deg, rgba(0, 224, 255, 0.1), rgba(177, 0, 255, 0.1));
+    border: 1px solid rgba(0, 224, 255, 0.2);
+    margin-bottom: 1.25rem;
+}
+
+.neo-customer-detail__history .neo-empty-state__icon {
+    font-size: 1.8rem;
+    color: var(--ph-accent);
+    opacity: 0.9;
+}
+
+.neo-customer-detail__history .neo-empty-state h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--ph-text);
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+}
+
+.neo-customer-detail__history .neo-empty-state p {
+    margin: 0;
+    max-width: 360px;
+    font-size: 0.9rem;
+    color: var(--ph-text-muted);
+    line-height: 1.6;
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 768px) {
+    .neo-customer-detail__history {
+        padding: 1.25rem;
+        border-radius: 14px;
+    }
+
+    .neo-customer-detail__history .neo-panel__head {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .neo-customer-detail__history .neo-customers__badge {
+        align-self: flex-start;
+    }
+
+    .neo-customer-detail__history .neo-panel__head h2 {
+        font-size: 1.3rem;
+    }
+
+    .neo-customer-detail__history .neo-panel__icon {
+        width: 42px;
+        height: 42px;
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .neo-customer-detail__history {
+        padding: 1rem;
+    }
+
+    .neo-customer-detail__history .neo-panel__head h2 {
+        font-size: 1.15rem;
+    }
+
+    .neo-customer-detail__history .neo-panel__sub {
+        font-size: 0.82rem;
+    }
+
+    .neo-customer-detail__history .neo-empty-state {
+        padding: 2.5rem 1rem;
+    }
+
+    .neo-customer-detail__history .neo-empty-state__icon-wrap {
+        width: 60px;
+        height: 60px;
+    }
+
+    .neo-customer-detail__history .neo-empty-state__icon {
+        font-size: 1.5rem;
+    }
+}
 
 /* RESPONSIVE */
 
